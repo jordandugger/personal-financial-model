@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dugger Estate — Financial Model</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #171717;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #8a8680;
+    --hint: #555250;
+    --gold: #c9a96e;
+    --gold-dim: rgba(201,169,110,0.15);
+    --gold-dim2: rgba(201,169,110,0.08);
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.12);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.1);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251,191,36,0.1);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .page { max-width: 860px; margin: 0 auto; }
+
+  .header { margin-bottom: 48px; }
+  .header .eyebrow {
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-weight: 400;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--hint);
+    font-weight: 500;
+    margin-bottom: 14px;
+    margin-top: 36px;
+  }
+  .section-label:first-of-type { margin-top: 0; }
+
+  /* Metric cards */
+  .metric-grid { display: grid; gap: 10px; }
+  .metric-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .metric-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .metric-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 600px) {
+    .metric-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .metric-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .metric .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+  .metric .val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+  }
+  .metric .sub {
+    font-size: 11px;
+    color: var(--hint);
+    margin-top: 4px;
+  }
+  .metric.gold { border-color: rgba(201,169,110,0.25); }
+  .metric.gold .val { color: var(--gold); }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 10px;
+  }
+  .card .card-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: .05em;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  /* Rows */
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .row:last-child { border-bottom: none; }
+  .row .r-lbl { color: var(--muted); }
+  .row .r-val { font-weight: 500; color: var(--text); }
+  .row .r-val.pos { color: var(--green); }
+  .row .r-val.neg { color: var(--red); }
+  .row .r-val.warn { color: var(--amber); }
+  .row .r-val.gold { color: var(--gold); }
+  .row.total {
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border2);
+    border-bottom: none;
+    font-weight: 500;
+  }
+  .row.total .r-lbl { color: var(--text); font-size: 14px; }
+  .row.total .r-val { font-size: 17px; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge.green { background: var(--green-dim); color: var(--green); }
+  .badge.gold { background: var(--gold-dim); color: var(--gold); }
+  .badge.amber { background: var(--amber-dim); color: var(--amber); }
+  .badge.blue { background: var(--blue-dim); color: var(--blue); }
+
+  /* Tabs */
+  .tab-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all .18s;
+    font-weight: 400;
+  }
+  .tab:hover { border-color: var(--gold); color: var(--text); }
+  .tab.active {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* Slider */
+  .slider-block { margin: 0 0 24px; }
+  .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .slider-header .s-lbl { font-size: 13px; color: var(--muted); }
+  .slider-header .s-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--gold);
+  }
+  .slider-subrow { display: flex; gap: 24px; margin-bottom: 10px; font-size: 12px; color: var(--hint); }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 3px;
+    background: var(--border2);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    border: 2px solid var(--bg);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    border: 2px solid var(--bg);
+  }
+
+  /* Alert boxes */
+  .alert {
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+  .alert.amber { background: var(--amber-dim); border: 1px solid rgba(251,191,36,.25); color: #e6aa1a; }
+  .alert.green { background: var(--green-dim); border: 1px solid rgba(74,222,128,.25); color: #3ab868; }
+  .alert.gold { background: var(--gold-dim2); border: 1px solid rgba(201,169,110,.2); color: var(--gold); }
+  .alert strong { font-weight: 500; }
+
+  /* Chart */
+  .chart-container { position: relative; width: 100%; height: 280px; margin: 16px 0 8px; }
+
+  /* Phase header */
+  .phase-header { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 14px; text-transform: uppercase; letter-spacing: .05em; }
+  .phase-tag { display: inline-block; font-size: 10px; background: var(--surface2); color: var(--hint); padding: 2px 7px; border-radius: 4px; margin-left: 6px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+  .note { font-size: 11px; color: var(--hint); line-height: 1.6; margin-top: 8px; }
+
+  .inline-divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+
+  /* Footer */
+  .footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 11px; color: var(--hint); line-height: 1.7; }
+
+  /* Big surplus */
+  .surplus-display {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .surplus-display .s-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--green);
+  }
+  .surplus-display .s-label { font-size: 13px; color: var(--muted); }
+
+  /* Editable inputs */
+  .edit-input {
+    background: var(--surface2);
+    border: 1px dashed var(--blue);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 6px 8px;
+    width: 100%;
+    outline: none;
+  }
+  .edit-input:focus { border-style: solid; border-color: var(--gold); }
+  .edit-input.small { width: 90px; text-align: right; }
+  .metric .edit-input { font-family: 'DM Serif Display', serif; font-size: 18px; margin-top: 2px; }
+  .exp-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .exp-row:last-of-type { border-bottom: none; }
+  .exp-row input[type=text] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--border2);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 4px 2px;
+    outline: none;
+  }
+  .exp-row input[type=text]:focus { color: var(--text); border-bottom-color: var(--gold); }
+  .exp-row input[type=number] {
+    width: 110px;
+    background: var(--surface2);
+    border: 1px dashed var(--blue);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 5px 8px;
+    text-align: right;
+    outline: none;
+  }
+  .exp-row input[type=number]:focus { border-style: solid; border-color: var(--gold); }
+  .exp-remove {
+    background: none;
+    border: none;
+    color: var(--hint);
+    cursor: pointer;
+    font-size: 15px;
+    padding: 2px 6px;
+    line-height: 1;
+  }
+  .exp-remove:hover { color: var(--red); }
+  .add-btn {
+    margin-top: 12px;
+    background: var(--blue-dim);
+    border: 1px solid rgba(96,165,250,0.3);
+    color: var(--blue);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .add-btn:hover { background: rgba(96,165,250,0.18); }
+  .field-inline { display: flex; align-items: center; gap: 8px; }
+  .field-inline .edit-input { width: auto; flex: 1; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="eyebrow">Dugger Estate · Financial Model · Updated 7/22/26</div>
+    <h1>Net Worth &amp; Budget<br><em>Scenario Model</em></h1>
+    <p class="subtitle">Editable working model — update the net worth, expense, and income figures below (dashed borders = editable) as Erin sends actual numbers. Everything downstream, including the 10-year projection, recalculates automatically. <span class="badge blue">Editable</span> marks live sections.</p>
+  </div>
+
+  <!-- Current snapshot -->
+  <div class="section-label">Current financial snapshot <span class="badge blue">Editable</span></div>
+  <div class="alert gold">Figures below reflect the 7/22/26 balance sheet. Edit any field — net worth and every downstream calculation updates immediately.</div>
+  <div class="metric-grid cols-4" style="margin-bottom:10px">
+    <div class="metric"><div class="lbl">Cash &amp; bank</div><input class="edit-input" type="number" id="in-bank" value="388097" oninput="recalcAll()"></div>
+    <div class="metric"><div class="lbl">Invested assets</div><input class="edit-input" type="number" id="in-invested" value="8902277" oninput="recalcAll()"></div>
+    <div class="metric"><div class="lbl">Real estate assets</div><input class="edit-input" type="number" id="in-realestate" value="4791699" oninput="recalcAll()"></div>
+    <div class="metric"><div class="lbl">Other assets</div><input class="edit-input" type="number" id="in-other" value="432000" oninput="recalcAll()"></div>
+  </div>
+  <div class="metric-grid cols-3">
+    <div class="metric"><div class="lbl">Total liabilities</div><input class="edit-input" type="number" id="in-liabilities" value="2167940" oninput="recalcAll()"></div>
+    <div class="metric gold"><div class="lbl">Total assets</div><div class="val" id="out-assets">$14.51M</div></div>
+    <div class="metric gold"><div class="lbl">Net worth</div><div class="val" id="out-nw">$12.35M</div></div>
+  </div>
+  <div class="metric-grid cols-2" style="margin-top:10px">
+    <div class="metric"><div class="lbl">Current liquidity (subset of assets above — not additive)</div><input class="edit-input" type="number" id="in-liquidity" value="1940518" oninput="recalcAll()"></div>
+    <div class="metric"><div class="lbl">Months of runway at current expenses</div><div class="val" id="out-runway">83.7</div><div class="sub">liquidity ÷ total monthly expenses</div></div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Monthly expenses -->
+  <div class="section-label">Monthly expenses <span class="badge blue">Editable</span></div>
+  <div class="card">
+    <div class="card-label">Line items — add rows as Erin sends actual categories</div>
+    <div id="expenseRows"></div>
+    <button class="add-btn" onclick="addExpense()">+ Add expense line</button>
+    <hr class="inline-divider">
+    <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="out-totalExp">-$23,186 / mo</span></div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Seller-financed note -->
+  <div class="section-label">Seller-financed note — company sale <span class="badge blue">Editable</span></div>
+  <div class="card">
+    <div class="row"><span class="r-lbl">Note balance</span><input class="edit-input small" type="number" id="in-sfBalance" value="3800000" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Payment term (months)</span><input class="edit-input small" type="number" id="in-sfTerm" value="36" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Gross scheduled payment / mo</span><input class="edit-input small" type="number" id="in-sfGross" value="72000" oninput="recalcAll()"></div>
+    <hr class="inline-divider">
+    <div class="slider-block" style="margin:16px 0 4px">
+      <div class="slider-header">
+        <span class="s-lbl">Conservative collection assumption</span>
+        <span class="s-val" id="sfRateDisplay">55%</span>
+      </div>
+      <div class="slider-subrow">
+        <span>0% — assume default</span>
+        <span>55% — conservative (model base)</span>
+        <span>100% — full schedule collected</span>
+      </div>
+      <input type="range" min="0" max="100" step="5" value="55" id="sfRateSlider" oninput="recalcAll()">
+    </div>
+    <div class="row total"><span class="r-lbl">Modeled monthly income from note</span><span class="r-val pos" id="out-sfEffective">+$39,600 / mo</span></div>
+    <p class="note" style="margin-top:10px">Note: $72,000 × 36 months = $2.59M against a stated $3.8M balance — the two don't reconcile on a simple straight-line basis, so confirm the actual amortization/balloon structure once final docs are in hand. This model treats the note as contingent income (not a balance-sheet asset), active only for the term above, and defaults to 55% collection per your instruction not to plan around full/guaranteed collection.</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Scenario toggle -->
+  <div class="section-label">Build scenario</div>
+  <div class="tab-row">
+    <button class="tab active" onclick="setScenario('A',this)">Scenario A — Full Vision &nbsp;·&nbsp; $3.15M build</button>
+    <button class="tab" onclick="setScenario('B',this)">Scenario B — Conservative &nbsp;·&nbsp; $2.45M build</button>
+  </div>
+
+  <!-- Construction loan — A -->
+  <div id="loan-a">
+    <div class="section-label">Construction loan — Scenario A</div>
+    <div class="metric-grid cols-4" style="margin-bottom:12px">
+      <div class="metric"><div class="lbl">Build cost</div><div class="val">$3.15M</div></div>
+      <div class="metric"><div class="lbl">Down payment</div><div class="val">$700K</div><div class="sub">~22%</div></div>
+      <div class="metric"><div class="lbl">Loan amount</div><div class="val">$2.45M</div></div>
+      <div class="metric"><div class="lbl">LTV (completed)</div><div class="val">~79%</div><div class="sub">est. $3.1–3.5M value</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="r-lbl">Construction period</span><span class="r-val">18 months</span></div>
+      <div class="row"><span class="r-lbl">Construction rate (interest-only)</span><span class="r-val">8.0%</span></div>
+      <div class="row"><span class="r-lbl">Avg monthly interest during build</span><span class="r-val warn">~$8,990 / mo</span></div>
+      <div class="row"><span class="r-lbl">Total construction interest</span><span class="r-val warn">~$161,800</span></div>
+      <hr class="inline-divider">
+      <div class="row"><span class="r-lbl">Permanent mortgage (7.25%, 30yr P&I)</span><span class="r-val">$16,720 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property taxes (~1% of $3.2M)</span><span class="r-val">$2,667 / mo</span></div>
+      <div class="row"><span class="r-lbl">Homeowners insurance</span><span class="r-val">$500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly PITI</span><span class="r-val gold">$19,887 / mo</span></div>
+    </div>
+  </div>
+
+  <!-- Construction loan — B -->
+  <div id="loan-b" style="display:none">
+    <div class="section-label">Construction loan — Scenario B</div>
+    <div class="metric-grid cols-4" style="margin-bottom:12px">
+      <div class="metric"><div class="lbl">Build cost</div><div class="val">$2.45M</div></div>
+      <div class="metric"><div class="lbl">Down payment</div><div class="val">$600K</div><div class="sub">~25%</div></div>
+      <div class="metric"><div class="lbl">Loan amount</div><div class="val">$1.85M</div></div>
+      <div class="metric"><div class="lbl">LTV (completed)</div><div class="val">~77%</div><div class="sub">est. $2.4–2.7M value</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="r-lbl">Construction period</span><span class="r-val">18 months</span></div>
+      <div class="row"><span class="r-lbl">Construction rate (interest-only)</span><span class="r-val">8.0%</span></div>
+      <div class="row"><span class="r-lbl">Avg monthly interest during build</span><span class="r-val warn">~$6,770 / mo</span></div>
+      <div class="row"><span class="r-lbl">Total construction interest</span><span class="r-val warn">~$121,800</span></div>
+      <hr class="inline-divider">
+      <div class="row"><span class="r-lbl">Permanent mortgage (7.25%, 30yr P&I)</span><span class="r-val">$12,598 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property taxes (~1% of $2.6M)</span><span class="r-val">$2,167 / mo</span></div>
+      <div class="row"><span class="r-lbl">Homeowners insurance</span><span class="r-val">$417 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly PITI</span><span class="r-val gold">$15,182 / mo</span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Other income + return rate -->
+  <div class="section-label">Other monthly income &amp; portfolio return assumption <span class="badge blue">Editable</span></div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="row"><span class="r-lbl">Other monthly income (rental, misc.)</span><input class="edit-input small" type="number" id="in-otherIncome" value="2500" oninput="recalcAll()"></div>
+  </div>
+  <div class="alert amber">
+    <strong>Important context:</strong> some accounts have run 18–20% blended returns, but that includes active Forex trading and Bitcoin appreciation — not a reliable passive baseline. This model defaults to <strong>10% normalized</strong> against your invested-assets total above. Adjust the slider to stress-test.
+  </div>
+  <div class="slider-block">
+    <div class="slider-header">
+      <span class="s-lbl">Annual portfolio return rate</span>
+      <span class="s-val" id="rateDisplay">10%</span>
+    </div>
+    <div class="slider-subrow">
+      <span>8% — conservative/bonds-heavy</span>
+      <span>10% — normalized (model base)</span>
+      <span>15% — strong equities</span>
+      <span>20% — current blended</span>
+    </div>
+    <input type="range" min="8" max="20" step="1" value="10" id="rateSlider" oninput="recalcAll()">
+  </div>
+
+  <!-- Budget scenarios -->
+  <div id="cf-a">
+    <div class="section-label">Monthly budget scenario — Scenario A build</div>
+    <div class="card">
+      <div class="phase-header">While the seller-financed note is active <span class="phase-tag" id="a1-termLabel">months 1–36</span></div>
+      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="a1-inv">+$74,186 / mo</span></div>
+      <div class="row"><span class="r-lbl">Seller-financed note (modeled)</span><span class="r-val pos" id="a1-sf">+$39,600 / mo</span></div>
+      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="a1-other">+$2,500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="a1-incTotal">+$116,286 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="row"><span class="r-lbl">Current monthly expenses (from table above)</span><span class="r-val neg" id="a1-curExp">-$23,186 / mo</span></div>
+      <div class="row"><span class="r-lbl">Scenario A estate PITI, once built</span><span class="r-val neg">-$19,887 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="a1-expTotal">-$43,073 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="surplus-display"><span class="s-num" id="a1-sur">+$73,213</span><span class="s-label">/ mo surplus</span></div>
+    </div>
+    <div class="card">
+      <div class="phase-header">After the note ends <span class="phase-tag">steady state</span></div>
+      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="a2-inv">+$74,186 / mo</span></div>
+      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="a2-other">+$2,500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="a2-incTotal">+$76,686 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="a2-expTotal">-$43,073 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="surplus-display"><span class="s-num" id="a2-sur">+$33,613</span><span class="s-label">/ mo surplus</span></div>
+    </div>
+  </div>
+
+  <div id="cf-b" style="display:none">
+    <div class="section-label">Monthly budget scenario — Scenario B build</div>
+    <div class="card">
+      <div class="phase-header">While the seller-financed note is active <span class="phase-tag" id="b1-termLabel">months 1–36</span></div>
+      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="b1-inv">+$74,186 / mo</span></div>
+      <div class="row"><span class="r-lbl">Seller-financed note (modeled)</span><span class="r-val pos" id="b1-sf">+$39,600 / mo</span></div>
+      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="b1-other">+$2,500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="b1-incTotal">+$116,286 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="row"><span class="r-lbl">Current monthly expenses (from table above)</span><span class="r-val neg" id="b1-curExp">-$23,186 / mo</span></div>
+      <div class="row"><span class="r-lbl">Scenario B estate PITI, once built</span><span class="r-val neg">-$15,182 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="b1-expTotal">-$38,368 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="surplus-display"><span class="s-num" id="b1-sur">+$77,918</span><span class="s-label">/ mo surplus</span></div>
+    </div>
+    <div class="card">
+      <div class="phase-header">After the note ends <span class="phase-tag">steady state</span></div>
+      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="b2-inv">+$74,186 / mo</span></div>
+      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="b2-other">+$2,500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="b2-incTotal">+$76,686 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="b2-expTotal">-$38,368 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="surplus-display"><span class="s-num" id="b2-sur">+$38,318</span><span class="s-label">/ mo surplus</span></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 10-year projection -->
+  <div class="section-label">10-year net worth projection</div>
+  <div class="alert green" id="projAlert">
+    <strong>Bottom line:</strong> at the selected return rate and scenario, this is the trajectory if the surplus above reinvests and the note collects at your conservative assumption.
+  </div>
+
+  <div class="metric-grid cols-3" style="margin-bottom:16px">
+    <div class="metric"><div class="lbl">Starting net worth (from snapshot above)</div><div class="val" id="nw-yr0">~$12.3M</div></div>
+    <div class="metric gold"><div class="lbl">Net worth at year 5</div><div class="val" id="nw-yr5">~$18.2M</div></div>
+    <div class="metric gold"><div class="lbl">Net worth at year 10</div><div class="val" id="nw-yr10">~$23.8M</div></div>
+  </div>
+
+  <div class="chart-container"><canvas id="nwChart"></canvas></div>
+  <p class="note">Portfolio at the selected return rate, monthly surplus reinvested at 50%, estate home appreciating 4%/yr, mortgage amortizing normally once built. Seller-financed note counted only for its term at your conservative collection rate. Tax drag on returns not modeled — work with your CPA on taxable vs. tax-deferred allocation.</p>
+
+  <div class="footer">
+    Dugger Estate Financial Model · Updated 7/22/26 · Editable working model for personal planning purposes only. All projections are estimates based on the inputs entered above. Consult a licensed CPA and financial advisor before making decisions based on this model. Investment return and note-collection assumptions are not guaranteed.
+  </div>
+
+</div>
+
+<script>
+let scenario = 'A';
+let chart = null;
+
+let expenses = [
+  { label: 'Housing', amount: 20110 },
+  { label: 'Rental & vacation home', amount: 3076 }
+];
+
+const BUILD = {
+  A: { build: 3153000, down: 700000, loan: 2453000, piti: 19887, homeVal: 3200000 },
+  B: { build: 2446000, down: 600000, loan: 1846000, piti: 15182, homeVal: 2600000 }
+};
+
+function fmtMo(n) {
+  const abs = Math.abs(Math.round(n));
+  const sign = n < 0 ? '-' : '+';
+  return sign + '$' + abs.toLocaleString();
+}
+function fmtDollar(n) {
+  const abs = Math.abs(Math.round(n));
+  return (n < 0 ? '-$' : '$') + abs.toLocaleString();
+}
+function fmtM(n) {
+  return '~$' + (n / 1000000).toFixed(2) + 'M';
+}
+
+function renderExpenses() {
+  const wrap = document.getElementById('expenseRows');
+  wrap.innerHTML = '';
+  expenses.forEach((e, i) => {
+    const row = document.createElement('div');
+    row.className = 'exp-row';
+    row.innerHTML =
+      '<input type="text" value="' + e.label.replace(/"/g, '&quot;') + '" onchange="expenses[' + i + '].label=this.value">' +
+      '<input type="number" value="' + e.amount + '" oninput="expenses[' + i + '].amount=parseFloat(this.value)||0; recalcAll()">' +
+      '<button class="exp-remove" onclick="removeExpense(' + i + ')">✕</button>';
+    wrap.appendChild(row);
+  });
+}
+function addExpense() {
+  expenses.push({ label: 'New expense', amount: 0 });
+  renderExpenses();
+  recalcAll();
+}
+function removeExpense(i) {
+  expenses.splice(i, 1);
+  renderExpenses();
+  recalcAll();
+}
+
+function setScenario(s, btn) {
+  scenario = s;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['loan-a', 'loan-b'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('loan-' + s.toLowerCase()).style.display = 'block';
+  document.getElementById('cf-a').style.display = s === 'A' ? 'block' : 'none';
+  document.getElementById('cf-b').style.display = s === 'B' ? 'block' : 'none';
+  recalcAll();
+}
+
+function recalcAll() {
+  // --- Net worth ---
+  const bank = parseFloat(document.getElementById('in-bank').value) || 0;
+  const invested = parseFloat(document.getElementById('in-invested').value) || 0;
+  const realestate = parseFloat(document.getElementById('in-realestate').value) || 0;
+  const other = parseFloat(document.getElementById('in-other').value) || 0;
+  const liabilities = parseFloat(document.getElementById('in-liabilities').value) || 0;
+  const liquidity = parseFloat(document.getElementById('in-liquidity').value) || 0;
+
+  const totalAssets = bank + invested + realestate + other;
+  const netWorth = totalAssets - liabilities;
+
+  document.getElementById('out-assets').textContent = fmtM(totalAssets);
+  document.getElementById('out-nw').textContent = fmtM(netWorth);
+
+  // --- Expenses ---
+  const totalExp = expenses.reduce((s, e) => s + (e.amount || 0), 0);
+  document.getElementById('out-totalExp').textContent = fmtMo(-totalExp);
+  document.getElementById('out-runway').textContent = totalExp > 0 ? (liquidity / totalExp).toFixed(1) : '—';
+
+  // --- Seller finance ---
+  const sfBalance = parseFloat(document.getElementById('in-sfBalance').value) || 0;
+  const sfTerm = parseFloat(document.getElementById('in-sfTerm').value) || 1;
+  const sfGross = parseFloat(document.getElementById('in-sfGross').value) || 0;
+  const sfRate = parseFloat(document.getElementById('sfRateSlider').value) / 100;
+  document.getElementById('sfRateDisplay').textContent = Math.round(sfRate * 100) + '%';
+  const sfEffective = sfGross * sfRate;
+  document.getElementById('out-sfEffective').textContent = fmtMo(sfEffective) + ' / mo';
+
+  // --- Other income + return rate ---
+  const otherIncome = parseFloat(document.getElementById('in-otherIncome').value) || 0;
+  const rate = parseFloat(document.getElementById('rateSlider').value);
+  document.getElementById('rateDisplay').textContent = rate + '%';
+  const monthlyInv = invested * (rate / 100) / 12;
+
+  // --- Budget scenario cards (both A and B, so switching tabs is instant) ---
+  ['A', 'B'].forEach(s => {
+    const p = s.toLowerCase();
+    const piti = BUILD[s].piti;
+    const inc1 = monthlyInv + sfEffective + otherIncome;
+    const exp1 = totalExp + piti;
+    const inc2 = monthlyInv + otherIncome;
+    const exp2 = totalExp + piti;
+
+    document.getElementById(p + '1-inv').textContent = fmtMo(monthlyInv) + ' / mo';
+    document.getElementById(p + '1-sf').textContent = fmtMo(sfEffective) + ' / mo';
+    document.getElementById(p + '1-other').textContent = fmtMo(otherIncome) + ' / mo';
+    document.getElementById(p + '1-incTotal').textContent = fmtMo(inc1) + ' / mo';
+    document.getElementById(p + '1-curExp').textContent = fmtMo(-totalExp) + ' / mo';
+    document.getElementById(p + '1-expTotal').textContent = fmtMo(-exp1) + ' / mo';
+    document.getElementById(p + '1-sur').textContent = fmtMo(inc1 - exp1).replace('+', '+').replace('-$', '-$');
+    document.getElementById(p + '1-sur').style.color = (inc1 - exp1) >= 0 ? 'var(--green)' : 'var(--red)';
+    document.getElementById(p + '1-termLabel').textContent = 'months 1–' + sfTerm;
+
+    document.getElementById(p + '2-inv').textContent = fmtMo(monthlyInv) + ' / mo';
+    document.getElementById(p + '2-other').textContent = fmtMo(otherIncome) + ' / mo';
+    document.getElementById(p + '2-incTotal').textContent = fmtMo(inc2) + ' / mo';
+    document.getElementById(p + '2-expTotal').textContent = fmtMo(-exp2) + ' / mo';
+    document.getElementById(p + '2-sur').textContent = fmtMo(inc2 - exp2);
+    document.getElementById(p + '2-sur').style.color = (inc2 - exp2) >= 0 ? 'var(--green)' : 'var(--red)';
+  });
+
+  buildChart(netWorth, invested, totalExp, sfEffective, sfTerm);
+}
+
+function buildChart(netWorthStart, investedStart, totalExp, sfEffective, sfTerm) {
+  const s = BUILD[scenario];
+  const rate = parseFloat(document.getElementById('rateSlider').value) / 100;
+  const labels = [];
+  const nwVals = [];
+  let portfolio = investedStart;
+  let homeVal = s.homeVal;
+  let loanBal = s.loan;
+  const annualPI = (s.piti * 12) - (loanBal * 0.0725);
+
+  for (let yr = 0; yr <= 10; yr++) {
+    const equity = homeVal - loanBal;
+    const otherAssetsFloor = netWorthStart - investedStart; // real estate/other/cash/liabilities net, held flat
+    const nw = portfolio + equity + Math.max(0, otherAssetsFloor);
+    nwVals.push(Math.round(nw / 100000) / 10);
+    labels.push('Yr ' + yr);
+
+    if (yr < 10) {
+      const monthsWithSf = Math.max(0, Math.min(12, sfTerm - yr * 12));
+      const sfAnnual = sfEffective * monthsWithSf;
+      const otherIncome = parseFloat(document.getElementById('in-otherIncome').value) || 0;
+      const invReturn = portfolio * rate;
+      const income = invReturn + sfAnnual + otherIncome * 12;
+      const expensesAnnual = (totalExp + s.piti) * 12;
+      const surplus = income - expensesAnnual;
+      portfolio += surplus * 0.5 + invReturn * 0.3;
+      homeVal *= 1.04;
+      const annualInt = loanBal * 0.0725;
+      const principal = annualPI - annualInt;
+      loanBal = Math.max(0, loanBal - principal);
+    }
+  }
+
+  document.getElementById('nw-yr0').textContent = fmtM(nwVals[0] * 100000 * 10);
+  document.getElementById('nw-yr5').textContent = fmtM(nwVals[5] * 100000 * 10);
+  document.getElementById('nw-yr10').textContent = fmtM(nwVals[10] * 100000 * 10);
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('nwChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Net worth ($M)',
+        data: nwVals,
+        borderColor: '#c9a96e',
+        backgroundColor: 'rgba(201,169,110,0.08)',
+        fill: true,
+        tension: 0.38,
+        pointRadius: 5,
+        pointBackgroundColor: '#c9a96e',
+        pointBorderColor: '#0f0f0f',
+        pointBorderWidth: 2,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e1e1e',
+          borderColor: 'rgba(201,169,110,0.3)',
+          borderWidth: 1,
+          titleColor: '#8a8680',
+          bodyColor: '#f0ede8',
+          callbacks: { label: ctx => '$' + ctx.parsed.y.toFixed(1) + 'M' }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#555250', font: { size: 11, family: 'DM Sans' } }
+        },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: {
+            color: '#555250',
+            font: { size: 11, family: 'DM Sans' },
+            callback: v => '$' + v + 'M'
+          },
+          beginAtZero: false
+        }
+      }
+    }
+  });
+}
+
+renderExpenses();
+recalcAll();
+</script>
+</body>
+</html>
