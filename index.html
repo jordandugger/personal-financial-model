@@ -382,12 +382,14 @@
 
   <!-- Monthly expenses -->
   <div class="section-label">Monthly expenses <span class="badge blue">Editable</span></div>
+  <div class="alert amber">Updated with actual Jan–Apr '26 figures from the IFCA books (Personal Expenses tab) and Erin's numbers. "Actual personal expenses" ran $33,325–$38,911/mo over those 4 months (avg $36,179 below); moms support is a flat $10K/mo ($5K each). <strong>Open question:</strong> confirm with Erin whether primary housing/mortgage is already inside the "actual personal expenses" figure (it's pulled from company-routed spend) or needs its own line — I've added a placeholder row at $0 so you can turn it on without double-counting.</div>
   <div class="card">
-    <div class="card-label">Line items — add rows as Erin sends actual categories</div>
+    <div class="card-label">Line items — add rows as needed</div>
     <div id="expenseRows"></div>
     <button class="add-btn" onclick="addExpense()">+ Add expense line</button>
     <hr class="inline-divider">
-    <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="out-totalExp">-$23,186 / mo</span></div>
+    <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="out-totalExp">-$46,179 / mo</span></div>
+    <p class="note" style="margin-top:10px">Actual personal expense range by month: Jan $36,560 · Feb $35,919 · Mar $38,911 · Apr $33,325 (avg $36,179 used as the default line above).</p>
   </div>
 
   <hr class="divider">
@@ -413,6 +415,85 @@
     </div>
     <div class="row total"><span class="r-lbl">Modeled monthly income from note</span><span class="r-val pos" id="out-sfEffective">+$39,600 / mo</span></div>
     <p class="note" style="margin-top:10px">Note: $72,000 × 36 months = $2.59M against a stated $3.8M balance — the two don't reconcile on a simple straight-line basis, so confirm the actual amortization/balloon structure once final docs are in hand. This model treats the note as contingent income (not a balance-sheet asset), active only for the term above, and defaults to 55% collection per your instruction not to plan around full/guaranteed collection.</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- House budget ceiling -->
+  <div class="section-label">How much house can we afford? <span class="badge blue">Editable</span></div>
+  <div class="alert gold">Erin's framework, wired in directly: since you're living off portfolio income rather than a paycheck, the ceiling should be set as a <strong>% of net worth</strong>, not % of take-home pay. She landed on 20% (~$2.5M) using net worth of ~$12.5M, and separately cross-checked it against borrowing power at Morgan Stanley — both point to roughly the same number.</div>
+  <div class="metric-grid cols-2">
+    <div class="metric">
+      <div class="lbl">% of net worth allocated to home</div>
+      <input type="range" min="10" max="30" step="1" value="20" id="nwPctSlider" oninput="recalcAll()" style="margin-top:6px">
+      <div class="sub"><span id="nwPctDisplay">20%</span> of net worth (from snapshot above)</div>
+    </div>
+    <div class="metric gold"><div class="lbl">Recommended build/home ceiling</div><div class="val" id="out-nwCeiling">$2.47M</div><div class="sub">net worth × selected %</div></div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="card-label">Portfolio borrowing power (Morgan Stanley) — cross-check</div>
+    <div class="row"><span class="r-lbl">Securities portfolio value</span><input class="edit-input small" type="number" id="in-msPortfolio" value="4000000" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Estimated usable borrowing line</span><input class="edit-input small" type="number" id="in-msBorrowable" value="2500000" oninput="recalcAll()"></div>
+    <p class="note" style="margin-top:8px">Advance rates typically run up to ~90% on certain asset classes and ~70% on others (equities vs. alternatives) — the ~$1M in PE/private real estate may not be borrowable at all. Confirm the exact blended rate with your Morgan Stanley advisor before treating $2.5M as firm.</p>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="card-label">Scenario comparison against both ceilings</div>
+    <div class="row"><span class="r-lbl">Scenario A build cost</span><span class="r-val" id="out-scenAcost">$3.15M</span><span class="badge" id="out-scenAflag">—</span></div>
+    <div class="row"><span class="r-lbl">Scenario B build cost</span><span class="r-val" id="out-scenBcost">$2.45M</span><span class="badge" id="out-scenBflag">—</span></div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Property disposition scenarios -->
+  <div class="section-label">Property disposition scenarios <span class="badge blue">Editable</span></div>
+  <div class="alert amber">Toggle Keep / Sell / Rent on each property to see the net worth and monthly cash flow impact. Every number below is a placeholder — confirm real figures with Erin before relying on this for a decision.</div>
+
+  <div class="card">
+    <div class="card-label">Bermuda Lane (Lake Lanier STR)</div>
+    <div class="tab-row">
+      <button class="tab active" data-prop="bl" data-choice="keep" onclick="setPropChoice('bl','keep',this)">Keep</button>
+      <button class="tab" data-prop="bl" data-choice="sell" onclick="setPropChoice('bl','sell',this)">Sell</button>
+    </div>
+    <div class="row"><span class="r-lbl">Current monthly net cash flow (while owned)</span><input class="edit-input small" type="number" id="in-blCF" value="-9200" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Est. sale price</span><input class="edit-input small" type="number" id="in-blSalePrice" value="1850000" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Mortgage payoff</span><input class="edit-input small" type="number" id="in-blMortgage" value="1115000" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Selling costs (% of price)</span><input class="edit-input small" type="number" id="in-blSellPct" value="7" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Est. capital gains tax owed</span><input class="edit-input small" type="number" id="in-blCapGains" value="50000" oninput="recalcAll()"></div>
+    <hr class="inline-divider">
+    <div class="row total"><span class="r-lbl">Net proceeds if sold</span><span class="r-val pos" id="out-blNet">$0</span></div>
+    <p class="note">Sale price default $1.85M = midpoint of researched range ($1.70–1.85M unfurnished; $1.85–2.0M+ furnished/turnkey with documented STR income); your own balance sheet carries it at $1.76M. Mortgage payoff from Erin Dimond Realty LLC balance sheet (~$1,115K as of 7/24/26). Cap gains default $50K is a rough placeholder: ~$1.58M purchase (7/2023) + improvements vs. sale price, at 23.8% LTCG, plus STR depreciation recapture — CPA needs to size this, especially if a cost seg study was done. The earlier "-$73K/mo" cash flow flag is RESOLVED: the LLC P&L shows -$74,355 for Jan 1–Jul 24 total (~-$10,600/mo across all four rentals, interest-only accounting). The -$9,200 default here is estimated full Bermuda PITI+escrow carrying cost BEFORE STR income — Airbnb revenue does not appear anywhere in the LLC books ($2,574 total rental income YTD across 4 properties), so confirm with Erin where STR income lands and what true net is.</p>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="card-label">Current primary residence</div>
+    <div class="tab-row">
+      <button class="tab active" data-prop="ph" data-choice="keep" onclick="setPropChoice('ph','keep',this)">Keep as-is</button>
+      <button class="tab" data-prop="ph" data-choice="sell" onclick="setPropChoice('ph','sell',this)">Sell once you move</button>
+      <button class="tab" data-prop="ph" data-choice="rent" onclick="setPropChoice('ph','rent',this)">Rent once you move</button>
+    </div>
+    <div class="row"><span class="r-lbl">Est. sale price (if sold)</span><input class="edit-input small" type="number" id="in-phSalePrice" value="960000" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Mortgage payoff</span><input class="edit-input small" type="number" id="in-phMortgage" value="415071" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Selling costs (% of price)</span><input class="edit-input small" type="number" id="in-phSellPct" value="7" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Est. monthly net rental cash flow (if rented)</span><input class="edit-input small" type="number" id="in-phRentCF" value="0" oninput="recalcAll()"></div>
+    <hr class="inline-divider">
+    <div class="row total"><span class="r-lbl">Net proceeds if sold</span><span class="r-val pos" id="out-phNet">$0</span></div>
+    <p class="note">Sale price default $960K = middle of the researched $925K–$1M range; your balance sheet carries it at $952K. Mortgage payoff $415,071 from the 7/22/26 balance sheet detail. Cap gains: likely $0 — purchased $673.5K (4/2019), gain at these prices stays under the $500K married exclusion, but confirm basis with CPA. Rent-if-kept default is $0 because your Mahogany P&I payment isn't broken out in the books; Zillow rent estimate is ~$3,350/mo, so net rental CF = ~$3,350 minus your actual PITI — fill in once Erin confirms the payment.</p>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="card-label">Rest of the rental portfolio — context (from Erin Dimond Realty LLC books, 7/24/26)</div>
+    <div class="row"><span class="r-lbl">Alden Ave — value / mortgage / equity</span><span class="r-val">$321K / $105K / <span style="color:var(--green)">$216K</span></span></div>
+    <div class="row"><span class="r-lbl">Hudson — value / mortgage / equity</span><span class="r-val">$423K / $232K / <span style="color:var(--green)">$191K</span></span></div>
+    <div class="row"><span class="r-lbl">Richards Circle — value / mortgage / equity</span><span class="r-val">$446K / $215K / <span style="color:var(--green)">$231K</span></span></div>
+    <hr class="inline-divider">
+    <div class="row"><span class="r-lbl">LLC net operating income, Jan 1–Jul 24 '26 (all 4 rentals incl. Bermuda)</span><span class="r-val neg">-$74,355 total (~-$10,600 / mo)</span></div>
+    <div class="row"><span class="r-lbl">Rental income booked in LLC, same period</span><span class="r-val warn">$2,574 total</span></div>
+    <p class="note" style="margin-top:8px">The LLC books show essentially no rental income across four properties for 7 months — STR/rent revenue is clearly landing outside this entity, so the -$10.6K/mo figure overstates the true portfolio burn. Also note P&L is accrual and interest-only on mortgages (principal + escrow are balance-sheet items), so true cash out the door is higher than the P&L expense line. Both distortions point the same direction: get one clean per-property cash flow number from Erin before treating any of these as keep/sell decisions. These three properties aren't toggled in this model — if you want Hudson (previously flagged for potential sale) added as a third toggle, say the word.</p>
+  </div>
+
+  <div class="metric-grid cols-2" style="margin-top:10px">
+    <div class="metric gold"><div class="lbl">Net worth if these choices are made</div><div class="val" id="out-propNW">$12.35M</div><div class="sub">used for the house-budget ceiling above</div></div>
+    <div class="metric gold"><div class="lbl">Monthly cash flow impact</div><div class="val" id="out-propCF">$0 / mo</div><div class="sub">flows into the budget scenarios below</div></div>
   </div>
 
   <hr class="divider">
@@ -500,6 +581,7 @@
       <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="a1-inv">+$74,186 / mo</span></div>
       <div class="row"><span class="r-lbl">Seller-financed note (modeled)</span><span class="r-val pos" id="a1-sf">+$39,600 / mo</span></div>
       <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="a1-other">+$2,500 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="a1-prop">$0 / mo</span></div>
       <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="a1-incTotal">+$116,286 / mo</span></div>
       <hr class="inline-divider">
       <div class="row"><span class="r-lbl">Current monthly expenses (from table above)</span><span class="r-val neg" id="a1-curExp">-$23,186 / mo</span></div>
@@ -512,6 +594,7 @@
       <div class="phase-header">After the note ends <span class="phase-tag">steady state</span></div>
       <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="a2-inv">+$74,186 / mo</span></div>
       <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="a2-other">+$2,500 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="a2-prop">$0 / mo</span></div>
       <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="a2-incTotal">+$76,686 / mo</span></div>
       <hr class="inline-divider">
       <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="a2-expTotal">-$43,073 / mo</span></div>
@@ -527,6 +610,7 @@
       <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="b1-inv">+$74,186 / mo</span></div>
       <div class="row"><span class="r-lbl">Seller-financed note (modeled)</span><span class="r-val pos" id="b1-sf">+$39,600 / mo</span></div>
       <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="b1-other">+$2,500 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="b1-prop">$0 / mo</span></div>
       <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="b1-incTotal">+$116,286 / mo</span></div>
       <hr class="inline-divider">
       <div class="row"><span class="r-lbl">Current monthly expenses (from table above)</span><span class="r-val neg" id="b1-curExp">-$23,186 / mo</span></div>
@@ -539,6 +623,7 @@
       <div class="phase-header">After the note ends <span class="phase-tag">steady state</span></div>
       <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="b2-inv">+$74,186 / mo</span></div>
       <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="b2-other">+$2,500 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="b2-prop">$0 / mo</span></div>
       <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="b2-incTotal">+$76,686 / mo</span></div>
       <hr class="inline-divider">
       <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="b2-expTotal">-$38,368 / mo</span></div>
@@ -573,10 +658,20 @@
 <script>
 let scenario = 'A';
 let chart = null;
+let blChoice = 'keep';
+let phChoice = 'keep';
+
+function setPropChoice(prop, choice, btn) {
+  if (prop === 'bl') blChoice = choice; else phChoice = choice;
+  document.querySelectorAll('.tab[data-prop="' + prop + '"]').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  recalcAll();
+}
 
 let expenses = [
-  { label: 'Housing', amount: 20110 },
-  { label: 'Rental & vacation home', amount: 3076 }
+  { label: 'Personal expenses \u2014 actual avg (Jan\u2013Apr \'26)', amount: 36179 },
+  { label: 'Parent support \u2014 both moms (childcare/nanny help)', amount: 10000 },
+  { label: 'Housing / mortgage (only if not already counted above)', amount: 0 }
 ];
 
 const BUILD = {
@@ -647,6 +742,60 @@ function recalcAll() {
   document.getElementById('out-assets').textContent = fmtM(totalAssets);
   document.getElementById('out-nw').textContent = fmtM(netWorth);
 
+  // --- Property disposition scenarios ---
+  const blCF = parseFloat(document.getElementById('in-blCF').value) || 0;
+  const blSalePrice = parseFloat(document.getElementById('in-blSalePrice').value) || 0;
+  const blMortgage = parseFloat(document.getElementById('in-blMortgage').value) || 0;
+  const blSellPct = parseFloat(document.getElementById('in-blSellPct').value) || 0;
+  const blCapGains = parseFloat(document.getElementById('in-blCapGains').value) || 0;
+  const blNet = blSalePrice - blMortgage - (blSalePrice * blSellPct / 100) - blCapGains;
+  document.getElementById('out-blNet').textContent = fmtDollar(blNet);
+
+  const phSalePrice = parseFloat(document.getElementById('in-phSalePrice').value) || 0;
+  const phMortgage = parseFloat(document.getElementById('in-phMortgage').value) || 0;
+  const phSellPct = parseFloat(document.getElementById('in-phSellPct').value) || 0;
+  const phRentCF = parseFloat(document.getElementById('in-phRentCF').value) || 0;
+  const phNet = phSalePrice - phMortgage - (phSalePrice * phSellPct / 100);
+  document.getElementById('out-phNet').textContent = fmtDollar(phNet);
+
+  const propNWImpact = (blChoice === 'sell' ? blNet : 0) + (phChoice === 'sell' ? phNet : 0);
+  const propCFImpact = (blChoice === 'keep' ? blCF : 0) + (phChoice === 'rent' ? phRentCF : 0);
+
+  const adjNetWorth = netWorth + propNWImpact;
+  const adjInvested = invested + propNWImpact;
+  document.getElementById('out-propNW').textContent = fmtM(adjNetWorth);
+  const propCFEl = document.getElementById('out-propCF');
+  propCFEl.textContent = fmtMo(propCFImpact) + ' / mo';
+  propCFEl.style.color = propCFImpact > 0 ? 'var(--green)' : (propCFImpact < 0 ? 'var(--red)' : 'var(--text)');
+
+  // --- House budget ceiling (Erin's % of net worth framework) ---
+  const nwPct = parseFloat(document.getElementById('nwPctSlider').value);
+  document.getElementById('nwPctDisplay').textContent = nwPct + '%';
+  const nwCeiling = adjNetWorth * (nwPct / 100);
+  document.getElementById('out-nwCeiling').textContent = fmtM(nwCeiling);
+
+  const msBorrowable = parseFloat(document.getElementById('in-msBorrowable').value) || 0;
+  const ceilings = { nw: nwCeiling, borrow: msBorrowable };
+  const effectiveCeiling = Math.min(nwCeiling, msBorrowable);
+
+  ['A', 'B'].forEach(s => {
+    const cost = BUILD[s].build;
+    document.getElementById('out-scen' + s + 'cost').textContent = fmtM(cost);
+    const flag = document.getElementById('out-scen' + s + 'flag');
+    if (cost <= effectiveCeiling) {
+      flag.textContent = 'Within both ceilings';
+      flag.className = 'badge green';
+    } else if (cost <= Math.max(nwCeiling, msBorrowable)) {
+      flag.textContent = 'Exceeds one ceiling';
+      flag.className = 'badge amber';
+    } else {
+      flag.textContent = 'Exceeds both ceilings';
+      flag.className = 'badge amber';
+      flag.style.color = 'var(--red)';
+      flag.style.background = 'var(--red-dim)';
+    }
+  });
+
   // --- Expenses ---
   const totalExp = expenses.reduce((s, e) => s + (e.amount || 0), 0);
   document.getElementById('out-totalExp').textContent = fmtMo(-totalExp);
@@ -665,20 +814,23 @@ function recalcAll() {
   const otherIncome = parseFloat(document.getElementById('in-otherIncome').value) || 0;
   const rate = parseFloat(document.getElementById('rateSlider').value);
   document.getElementById('rateDisplay').textContent = rate + '%';
-  const monthlyInv = invested * (rate / 100) / 12;
+  const monthlyInv = adjInvested * (rate / 100) / 12;
 
   // --- Budget scenario cards (both A and B, so switching tabs is instant) ---
   ['A', 'B'].forEach(s => {
     const p = s.toLowerCase();
     const piti = BUILD[s].piti;
-    const inc1 = monthlyInv + sfEffective + otherIncome;
+    const inc1 = monthlyInv + sfEffective + otherIncome + propCFImpact;
     const exp1 = totalExp + piti;
-    const inc2 = monthlyInv + otherIncome;
+    const inc2 = monthlyInv + otherIncome + propCFImpact;
     const exp2 = totalExp + piti;
 
     document.getElementById(p + '1-inv').textContent = fmtMo(monthlyInv) + ' / mo';
     document.getElementById(p + '1-sf').textContent = fmtMo(sfEffective) + ' / mo';
     document.getElementById(p + '1-other').textContent = fmtMo(otherIncome) + ' / mo';
+    const prop1El = document.getElementById(p + '1-prop');
+    prop1El.textContent = fmtMo(propCFImpact) + ' / mo';
+    prop1El.style.color = propCFImpact > 0 ? 'var(--green)' : (propCFImpact < 0 ? 'var(--red)' : 'var(--text)');
     document.getElementById(p + '1-incTotal').textContent = fmtMo(inc1) + ' / mo';
     document.getElementById(p + '1-curExp').textContent = fmtMo(-totalExp) + ' / mo';
     document.getElementById(p + '1-expTotal').textContent = fmtMo(-exp1) + ' / mo';
@@ -688,13 +840,16 @@ function recalcAll() {
 
     document.getElementById(p + '2-inv').textContent = fmtMo(monthlyInv) + ' / mo';
     document.getElementById(p + '2-other').textContent = fmtMo(otherIncome) + ' / mo';
+    const prop2El = document.getElementById(p + '2-prop');
+    prop2El.textContent = fmtMo(propCFImpact) + ' / mo';
+    prop2El.style.color = propCFImpact > 0 ? 'var(--green)' : (propCFImpact < 0 ? 'var(--red)' : 'var(--text)');
     document.getElementById(p + '2-incTotal').textContent = fmtMo(inc2) + ' / mo';
     document.getElementById(p + '2-expTotal').textContent = fmtMo(-exp2) + ' / mo';
     document.getElementById(p + '2-sur').textContent = fmtMo(inc2 - exp2);
     document.getElementById(p + '2-sur').style.color = (inc2 - exp2) >= 0 ? 'var(--green)' : 'var(--red)';
   });
 
-  buildChart(netWorth, invested, totalExp, sfEffective, sfTerm);
+  buildChart(adjNetWorth, adjInvested, totalExp, sfEffective, sfTerm);
 }
 
 function buildChart(netWorthStart, investedStart, totalExp, sfEffective, sfTerm) {
