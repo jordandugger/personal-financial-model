@@ -400,7 +400,9 @@
     <div class="row"><span class="r-lbl">Note balance</span><input class="edit-input small" type="number" id="in-sfBalance" value="3800000" oninput="recalcAll()"></div>
     <div class="row"><span class="r-lbl">Payment term (months)</span><input class="edit-input small" type="number" id="in-sfTerm" value="36" oninput="recalcAll()"></div>
     <div class="row"><span class="r-lbl">Gross scheduled payment / mo</span><input class="edit-input small" type="number" id="in-sfGross" value="72000" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Payments received on time (of 36)</span><input class="edit-input small" type="number" id="in-sfPaidCount" value="2" oninput="recalcAll()"></div>
     <hr class="inline-divider">
+    <div class="alert green" style="margin:12px 0 4px">Early performance: as of Sept 2026, <strong>2 of 36 payments have arrived on time</strong> — a strong start. The model still holds the conservative 55% assumption: two payments in isn't grounds to re-rate a 3-year note, but the track record is being tracked. Nudge the slider up only as the payment history genuinely builds.</div>
     <div class="slider-block" style="margin:16px 0 4px">
       <div class="slider-header">
         <span class="s-lbl">Conservative collection assumption</span>
@@ -413,6 +415,7 @@
       </div>
       <input type="range" min="0" max="100" step="5" value="55" id="sfRateSlider" oninput="recalcAll()">
     </div>
+    <div class="row"><span class="r-lbl">Collected to date (on-time payments × gross)</span><span class="r-val pos" id="out-sfCollected">$144,000</span></div>
     <div class="row total"><span class="r-lbl">Modeled monthly income from note</span><span class="r-val pos" id="out-sfEffective">+$39,600 / mo</span></div>
     <p class="note" style="margin-top:10px">Note: $72,000 × 36 months = $2.59M against a stated $3.8M balance — the two don't reconcile on a simple straight-line basis, so confirm the actual amortization/balloon structure once final docs are in hand. This model treats the note as contingent income (not a balance-sheet asset), active only for the term above, and defaults to 55% collection per your instruction not to plan around full/guaranteed collection.</p>
   </div>
@@ -438,8 +441,9 @@
   </div>
   <div class="card" style="margin-top:10px">
     <div class="card-label">Scenario comparison against both ceilings</div>
-    <div class="row"><span class="r-lbl">Scenario A build cost</span><span class="r-val" id="out-scenAcost">$3.15M</span><span class="badge" id="out-scenAflag">—</span></div>
+    <div class="row"><span class="r-lbl">Scenario C build cost (TJ estimate)</span><span class="r-val" id="out-scenCcost">$2.00M</span><span class="badge" id="out-scenCflag">—</span></div>
     <div class="row"><span class="r-lbl">Scenario B build cost</span><span class="r-val" id="out-scenBcost">$2.45M</span><span class="badge" id="out-scenBflag">—</span></div>
+    <div class="row"><span class="r-lbl">Scenario A build cost</span><span class="r-val" id="out-scenAcost">$3.15M</span><span class="badge" id="out-scenAflag">—</span></div>
   </div>
 
   <hr class="divider">
@@ -454,14 +458,14 @@
       <button class="tab active" data-prop="bl" data-choice="keep" onclick="setPropChoice('bl','keep',this)">Keep</button>
       <button class="tab" data-prop="bl" data-choice="sell" onclick="setPropChoice('bl','sell',this)">Sell</button>
     </div>
-    <div class="row"><span class="r-lbl">Current monthly net cash flow (while owned)</span><input class="edit-input small" type="number" id="in-blCF" value="-10732" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Current monthly net cash flow (while owned)</span><input class="edit-input small" type="number" id="in-blCF" value="-6000" oninput="recalcAll()"></div>
     <div class="row"><span class="r-lbl">Est. sale price</span><input class="edit-input small" type="number" id="in-blSalePrice" value="1850000" oninput="recalcAll()"></div>
     <div class="row"><span class="r-lbl">Mortgage payoff</span><input class="edit-input small" type="number" id="in-blMortgage" value="1112224" oninput="recalcAll()"></div>
     <div class="row"><span class="r-lbl">Selling costs (% of price)</span><input class="edit-input small" type="number" id="in-blSellPct" value="7" oninput="recalcAll()"></div>
     <div class="row"><span class="r-lbl">Est. capital gains tax owed</span><input class="edit-input small" type="number" id="in-blCapGains" value="50000" oninput="recalcAll()"></div>
     <hr class="inline-divider">
     <div class="row total"><span class="r-lbl">Net proceeds if sold</span><span class="r-val pos" id="out-blNet">$0</span></div>
-    <p class="note">Sale price default $1.85M = midpoint of researched range ($1.70–1.85M unfurnished; $1.85–2.0M+ furnished/turnkey with documented STR income); your own balance sheet carries it at $1.76M. Mortgage payoff from Erin Dimond Realty LLC balance sheet (~$1,115K as of 7/24/26). Cap gains default $50K is a rough placeholder: ~$1.58M purchase (7/2023) + improvements vs. sale price, at 23.8% LTCG, plus STR depreciation recapture — CPA needs to size this, especially if a cost seg study was done. The earlier "-$73K/mo" cash flow flag is RESOLVED: the LLC P&L shows -$74,355 for Jan 1–Jul 24 total (~-$10,600/mo across all four rentals, interest-only accounting). The -$10,732 default is the ACTUAL required Chase mortgage payment per the 6/29/26 statement (7.375% rate, $1,349 principal + $6,836 interest + $2,547 escrow; balance $1,112,224; you currently autopay $11,732 incl. an extra $1,000/mo principal) — before utilities/cleaning and before any STR income — Airbnb revenue does not appear anywhere in the LLC books ($2,574 total rental income YTD across 4 properties), so confirm with Erin where STR income lands and what true net is.</p>
+    <p class="note">Sale price default $1.85M = midpoint of researched range ($1.70–1.85M unfurnished; $1.85–2.0M+ furnished/turnkey with documented STR income); your own balance sheet carries it at $1.76M. Mortgage payoff from Erin Dimond Realty LLC balance sheet (~$1,115K as of 7/24/26). Cap gains default $50K is a rough placeholder: ~$1.58M purchase (7/2023) + improvements vs. sale price, at 23.8% LTCG, plus STR depreciation recapture — CPA needs to size this, especially if a cost seg study was done. The earlier "-$73K/mo" cash flow flag is RESOLVED: the LLC P&L shows -$74,355 for Jan 1–Jul 24 total (~-$10,600/mo across all four rentals, interest-only accounting). The -$6,000 default is Erin’s stated net cash flow (7/26). Against the $10,732 required PITI (Chase 6/29/26 stmt: 7.375%, balance $1,112,224 — confirmed by Erin; autopay $11,732 w/ extra $1K principal), -$6K implies ~$4,700/mo of STR/other income offsetting the payment — income not visible in Huntington/Chase/MS/LLC books, so confirm where it lands — Airbnb revenue does not appear anywhere in the LLC books ($2,574 total rental income YTD across 4 properties), so confirm with Erin where STR income lands and what true net is.</p>
   </div>
 
   <div class="card" style="margin-top:10px">
@@ -474,10 +478,10 @@
     <div class="row"><span class="r-lbl">Est. sale price (if sold)</span><input class="edit-input small" type="number" id="in-phSalePrice" value="960000" oninput="recalcAll()"></div>
     <div class="row"><span class="r-lbl">Mortgage payoff</span><input class="edit-input small" type="number" id="in-phMortgage" value="415071" oninput="recalcAll()"></div>
     <div class="row"><span class="r-lbl">Selling costs (% of price)</span><input class="edit-input small" type="number" id="in-phSellPct" value="7" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Est. monthly net rental cash flow (if rented)</span><input class="edit-input small" type="number" id="in-phRentCF" value="0" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Est. monthly net rental cash flow (if rented)</span><input class="edit-input small" type="number" id="in-phRentCF" value="2000" oninput="recalcAll()"></div>
     <hr class="inline-divider">
     <div class="row total"><span class="r-lbl">Net proceeds if sold</span><span class="r-val pos" id="out-phNet">$0</span></div>
-    <p class="note">Sale price default $960K = middle of the researched $925K–$1M range; your balance sheet carries it at $952K. Mortgage payoff $415,071 from the 7/22/26 balance sheet detail. Cap gains: likely $0 — purchased $673.5K (4/2019), gain at these prices stays under the $500K married exclusion, but confirm basis with CPA. Rent-if-kept default is $0 because your Mahogany P&I payment isn't broken out in the books; Zillow rent estimate is ~$3,350/mo, so net rental CF = ~$3,350 minus your actual PITI — fill in once Erin confirms the payment.</p>
+    <p class="note">Sale price default $960K = middle of the researched $925K–$1M range; your balance sheet carries it at $952K. Mortgage payoff $415,071 from the 7/22/26 balance sheet detail. Cap gains: likely $0 — purchased $673.5K (4/2019), gain at these prices stays under the $500K married exclusion, but confirm basis with CPA. Rent-if-kept default +$2,000/mo per Erin (7/26): est. rent $6,000 − mortgage payment $4,000. (Zillow's rent estimate was ~$3,350 — Erin's $6K is her professional read; worth sanity-checking against actual Galena lease comps before relying on it.) Payoff ~$400K per Erin, exact figure pending — $415,071 from the 7/22 balance sheet stands until she confirms.</p>
   </div>
 
   <div class="card" style="margin-top:10px">
@@ -500,13 +504,35 @@
 
   <!-- Scenario toggle -->
   <div class="section-label">Build scenario</div>
+  <div class="alert amber">Three cost cases for the ~5,400–5,500 SF, 2-story V2 plan. <strong>C is TJ's pre-meeting "under $2M" estimate</strong> (optimistic — he's the seller and connected to the GC, so treat as a best-case floor). B and A are mid and high/overrun cases retained for stress-testing. C is modeled on Erin's plan — funded by a securities-backed line (SBLOC, interest-only) rather than a traditional mortgage, which is why its monthly carry is lower and flexible.</div>
   <div class="tab-row">
-    <button class="tab active" onclick="setScenario('A',this)">Scenario A — Full Vision &nbsp;·&nbsp; $3.15M build</button>
-    <button class="tab" onclick="setScenario('B',this)">Scenario B — Conservative &nbsp;·&nbsp; $2.45M build</button>
+    <button class="tab active" onclick="setScenario('C',this)">Scenario C — TJ Estimate &nbsp;·&nbsp; ~$2.0M build</button>
+    <button class="tab" onclick="setScenario('B',this)">Scenario B — Mid &nbsp;·&nbsp; $2.45M build</button>
+    <button class="tab" onclick="setScenario('A',this)">Scenario A — High / Overrun &nbsp;·&nbsp; $3.15M build</button>
+  </div>
+
+  <!-- Financing — C (TJ estimate, SBLOC) -->
+  <div id="loan-c">
+    <div class="section-label">Financing — Scenario C (TJ estimate, SBLOC)</div>
+    <div class="metric-grid cols-4" style="margin-bottom:12px">
+      <div class="metric"><div class="lbl">Build cost</div><div class="val">~$2.0M</div><div class="sub">TJ pre-meeting est.</div></div>
+      <div class="metric"><div class="lbl">Land (already owned)</div><div class="val">$525K</div><div class="sub">on balance sheet</div></div>
+      <div class="metric"><div class="lbl">SBLOC draw</div><div class="val">$2.0M</div><div class="sub">within ~$2.5M capacity</div></div>
+      <div class="metric"><div class="lbl">All-in value</div><div class="val">~$2.53M</div><div class="sub">land + build</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="r-lbl">Financing method</span><span class="r-val">Securities-backed line (interest-only)</span></div>
+      <div class="row"><span class="r-lbl">SBLOC rate (floating, ~SOFR + spread)</span><span class="r-val">~7.0%</span></div>
+      <div class="row"><span class="r-lbl">Interest-only carry on $2.0M</span><span class="r-val warn">~$11,667 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property taxes (~0.55% TN eff. of $2.53M)</span><span class="r-val">$1,160 / mo</span></div>
+      <div class="row"><span class="r-lbl">Homeowners insurance</span><span class="r-val">$500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly carry</span><span class="r-val gold">~$13,327 / mo</span></div>
+      <p class="note" style="margin-top:8px">SBLOC keeps the $8.9M portfolio invested and borrows against it — no principal amortization, pay down whenever. The upside: if the portfolio returns more than ~7%, you earn a positive spread on the borrowed $2M. The risk: a market drop shrinks your borrowing capacity at the worst time, and the $2M sits as a liability against the portfolio (reduces net worth 1:1 until paid down or the home appreciates). No forced monthly principal is the flexibility win; the discipline cost is that the debt doesn't self-amortize.</p>
+    </div>
   </div>
 
   <!-- Construction loan — A -->
-  <div id="loan-a">
+  <div id="loan-a" style="display:none">
     <div class="section-label">Construction loan — Scenario A</div>
     <div class="metric-grid cols-4" style="margin-bottom:12px">
       <div class="metric"><div class="lbl">Build cost</div><div class="val">$3.15M</div></div>
@@ -574,7 +600,36 @@
   </div>
 
   <!-- Budget scenarios -->
-  <div id="cf-a">
+  <div id="cf-c">
+    <div class="section-label">Monthly budget scenario — Scenario C (TJ estimate)</div>
+    <div class="card">
+      <div class="phase-header">While the seller-financed note is active <span class="phase-tag" id="c1-termLabel">months 1–36</span></div>
+      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="c1-inv">+$74,186 / mo</span></div>
+      <div class="row"><span class="r-lbl">Seller-financed note (modeled)</span><span class="r-val pos" id="c1-sf">+$39,600 / mo</span></div>
+      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="c1-other">+$2,500 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="c1-prop">$0 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="c1-incTotal">+$116,286 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="row"><span class="r-lbl">Current monthly expenses (from table above)</span><span class="r-val neg" id="c1-curExp">-$46,179 / mo</span></div>
+      <div class="row"><span class="r-lbl">Scenario C estate carry (SBLOC), once built</span><span class="r-val neg">-$13,327 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="c1-expTotal">-$59,506 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="surplus-display"><span class="s-num" id="c1-sur">+$56,780</span><span class="s-label">/ mo surplus</span></div>
+    </div>
+    <div class="card">
+      <div class="phase-header">After the note ends <span class="phase-tag">steady state</span></div>
+      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="c2-inv">+$74,186 / mo</span></div>
+      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="c2-other">+$2,500 / mo</span></div>
+      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="c2-prop">$0 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="c2-incTotal">+$76,686 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="c2-expTotal">-$59,506 / mo</span></div>
+      <hr class="inline-divider">
+      <div class="surplus-display"><span class="s-num" id="c2-sur">+$17,180</span><span class="s-label">/ mo surplus</span></div>
+    </div>
+  </div>
+
+  <div id="cf-a" style="display:none">
     <div class="section-label">Monthly budget scenario — Scenario A build</div>
     <div class="card">
       <div class="phase-header">While the seller-financed note is active <span class="phase-tag" id="a1-termLabel">months 1–36</span></div>
@@ -656,7 +711,7 @@
 </div>
 
 <script>
-let scenario = 'A';
+let scenario = 'C';
 let chart = null;
 let blChoice = 'keep';
 let phChoice = 'keep';
@@ -676,7 +731,8 @@ let expenses = [
 
 const BUILD = {
   A: { build: 3153000, down: 700000, loan: 2453000, piti: 19887, homeVal: 3200000 },
-  B: { build: 2446000, down: 600000, loan: 1846000, piti: 15182, homeVal: 2600000 }
+  B: { build: 2446000, down: 600000, loan: 1846000, piti: 15182, homeVal: 2600000 },
+  C: { build: 2000000, down: 0, loan: 2000000, piti: 13327, homeVal: 2525000 }
 };
 
 function fmtMo(n) {
@@ -720,10 +776,11 @@ function setScenario(s, btn) {
   scenario = s;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-  ['loan-a', 'loan-b'].forEach(id => document.getElementById(id).style.display = 'none');
+  ['loan-a', 'loan-b', 'loan-c'].forEach(id => document.getElementById(id).style.display = 'none');
   document.getElementById('loan-' + s.toLowerCase()).style.display = 'block';
   document.getElementById('cf-a').style.display = s === 'A' ? 'block' : 'none';
   document.getElementById('cf-b').style.display = s === 'B' ? 'block' : 'none';
+  document.getElementById('cf-c').style.display = s === 'C' ? 'block' : 'none';
   recalcAll();
 }
 
@@ -778,7 +835,7 @@ function recalcAll() {
   const ceilings = { nw: nwCeiling, borrow: msBorrowable };
   const effectiveCeiling = Math.min(nwCeiling, msBorrowable);
 
-  ['A', 'B'].forEach(s => {
+  ['A', 'B', 'C'].forEach(s => {
     const cost = BUILD[s].build;
     document.getElementById('out-scen' + s + 'cost').textContent = fmtM(cost);
     const flag = document.getElementById('out-scen' + s + 'flag');
@@ -809,6 +866,8 @@ function recalcAll() {
   document.getElementById('sfRateDisplay').textContent = Math.round(sfRate * 100) + '%';
   const sfEffective = sfGross * sfRate;
   document.getElementById('out-sfEffective').textContent = fmtMo(sfEffective) + ' / mo';
+  const sfPaidCount = parseFloat(document.getElementById('in-sfPaidCount').value) || 0;
+  document.getElementById('out-sfCollected').textContent = fmtDollar(sfPaidCount * sfGross);
 
   // --- Other income + return rate ---
   const otherIncome = parseFloat(document.getElementById('in-otherIncome').value) || 0;
@@ -816,8 +875,8 @@ function recalcAll() {
   document.getElementById('rateDisplay').textContent = rate + '%';
   const monthlyInv = adjInvested * (rate / 100) / 12;
 
-  // --- Budget scenario cards (both A and B, so switching tabs is instant) ---
-  ['A', 'B'].forEach(s => {
+  // --- Budget scenario cards (all three, so switching tabs is instant) ---
+  ['A', 'B', 'C'].forEach(s => {
     const p = s.toLowerCase();
     const piti = BUILD[s].piti;
     const inc1 = monthlyInv + sfEffective + otherIncome + propCFImpact;
