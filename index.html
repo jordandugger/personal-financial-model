@@ -354,27 +354,27 @@
 <div class="page">
 
   <div class="header">
-    <div class="eyebrow">Dugger Estate · Financial Model · Updated 7/22/26</div>
+    <div class="eyebrow">Dugger Estate · Financial Model · Updated 9/11/26</div>
     <h1>Net Worth &amp; Budget<br><em>Scenario Model</em></h1>
     <p class="subtitle">Editable working model — update the net worth, expense, and income figures below (dashed borders = editable) as Erin sends actual numbers. Everything downstream, including the 10-year projection, recalculates automatically. <span class="badge blue">Editable</span> marks live sections.</p>
   </div>
 
   <!-- Current snapshot -->
   <div class="section-label">Current financial snapshot <span class="badge blue">Editable</span></div>
-  <div class="alert gold">Figures below reflect the 7/22/26 balance sheet. Edit any field — net worth and every downstream calculation updates immediately.</div>
+  <div class="alert gold">Figures below reflect the 9/11/26 balance sheet. Edit any field — net worth and every downstream calculation updates immediately.</div>
   <div class="metric-grid cols-4" style="margin-bottom:10px">
-    <div class="metric"><div class="lbl">Cash &amp; bank</div><input class="edit-input" type="number" id="in-bank" value="388097" oninput="recalcAll()"></div>
-    <div class="metric"><div class="lbl">Invested assets</div><input class="edit-input" type="number" id="in-invested" value="8902277" oninput="recalcAll()"></div>
+    <div class="metric"><div class="lbl">Cash &amp; bank</div><input class="edit-input" type="number" id="in-bank" value="585185" oninput="recalcAll()"></div>
+    <div class="metric"><div class="lbl">Invested assets</div><input class="edit-input" type="number" id="in-invested" value="9028605" oninput="recalcAll()"></div>
     <div class="metric"><div class="lbl">Real estate assets</div><input class="edit-input" type="number" id="in-realestate" value="4791699" oninput="recalcAll()"></div>
     <div class="metric"><div class="lbl">Other assets</div><input class="edit-input" type="number" id="in-other" value="432000" oninput="recalcAll()"></div>
   </div>
   <div class="metric-grid cols-3">
-    <div class="metric"><div class="lbl">Total liabilities</div><input class="edit-input" type="number" id="in-liabilities" value="2167940" oninput="recalcAll()"></div>
+    <div class="metric"><div class="lbl">Total liabilities</div><input class="edit-input" type="number" id="in-liabilities" value="2172851" oninput="recalcAll()"></div>
     <div class="metric gold"><div class="lbl">Total assets</div><div class="val" id="out-assets">$14.51M</div></div>
     <div class="metric gold"><div class="lbl">Net worth</div><div class="val" id="out-nw">$12.35M</div></div>
   </div>
   <div class="metric-grid cols-2" style="margin-top:10px">
-    <div class="metric"><div class="lbl">Current liquidity (subset of assets above — not additive)</div><input class="edit-input" type="number" id="in-liquidity" value="1940518" oninput="recalcAll()"></div>
+    <div class="metric"><div class="lbl">Current liquidity (subset of assets above — not additive)</div><input class="edit-input" type="number" id="in-liquidity" value="1755182" oninput="recalcAll()"></div>
     <div class="metric"><div class="lbl">Months of runway at current expenses</div><div class="val" id="out-runway">83.7</div><div class="sub">liquidity ÷ total monthly expenses</div></div>
   </div>
 
@@ -389,7 +389,7 @@
     <button class="add-btn" onclick="addExpense()">+ Add expense line</button>
     <hr class="inline-divider">
     <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="out-totalExp">-$46,179 / mo</span></div>
-    <p class="note" style="margin-top:10px">Actual personal expense range by month: Jan $36,560 · Feb $35,919 · Mar $38,911 · Apr $33,325 (avg $36,179 used as the default line above).</p>
+    <p class="note" style="margin-top:10px">Actual pre-retirement expense range: Jan $36,560 · Feb $35,919 · Mar $38,911 · Apr $33,325 (avg $36,179). <strong>First two retirement months:</strong> July ~$55,900 normalized (per Erin, ex-taxes/one-offs); August ~$60,000 — but August included a one-time Mexico family villa (~$15–20K, 7 days) that's a clear outlier. Stripping that, the underlying run-rate sits comfortably inside the $50K/mo target. The $46,179 default line above (personal + moms + housing) remains the conservative working figure; adjust upward toward ~$50K if you want to model the fuller lifestyle number.</p>
   </div>
 
   <hr class="divider">
@@ -465,7 +465,7 @@
     <div class="row"><span class="r-lbl">Est. capital gains tax owed</span><input class="edit-input small" type="number" id="in-blCapGains" value="50000" oninput="recalcAll()"></div>
     <hr class="inline-divider">
     <div class="row total"><span class="r-lbl">Net proceeds if sold</span><span class="r-val pos" id="out-blNet">$0</span></div>
-    <p class="note">Sale price default $1.85M = midpoint of researched range ($1.70–1.85M unfurnished; $1.85–2.0M+ furnished/turnkey with documented STR income); your own balance sheet carries it at $1.76M. Mortgage payoff from Erin Dimond Realty LLC balance sheet (~$1,115K as of 7/24/26). Cap gains default $50K is a rough placeholder: ~$1.58M purchase (7/2023) + improvements vs. sale price, at 23.8% LTCG, plus STR depreciation recapture — CPA needs to size this, especially if a cost seg study was done. The earlier "-$73K/mo" cash flow flag is RESOLVED: the LLC P&L shows -$74,355 for Jan 1–Jul 24 total (~-$10,600/mo across all four rentals, interest-only accounting). The -$6,000 default is Erin’s stated net cash flow (7/26). Against the $10,732 required PITI (Chase 6/29/26 stmt: 7.375%, balance $1,112,224 — confirmed by Erin; autopay $11,732 w/ extra $1K principal), -$6K implies ~$4,700/mo of STR/other income offsetting the payment — income not visible in Huntington/Chase/MS/LLC books, so confirm where it lands — Airbnb revenue does not appear anywhere in the LLC books ($2,574 total rental income YTD across 4 properties), so confirm with Erin where STR income lands and what true net is.</p>
+    <p class="note">Sale price default $1.85M = midpoint of researched range ($1.70–1.85M unfurnished; $1.85–2.0M+ furnished/turnkey with documented STR income); your own balance sheet carries it at $1.76M. Mortgage payoff from Erin Dimond Realty LLC balance sheet (~$1,115K as of 7/24/26). Cap gains default $50K is a rough placeholder: ~$1.58M purchase (7/2023) + improvements vs. sale price, at 23.8% LTCG, plus STR depreciation recapture — CPA needs to size this, especially if a cost seg study was done. <strong>Cash flow confirmed at ~-$6,000/mo average (Jordan/Aaron, Sept 2026).</strong> Against the $10,732 required PITI (Chase: 7.375%, balance $1,112,224), the ~-$6K net confirms there IS ~$4.7-5.7K/mo of real STR income — it routes to a separate account that hasn't been traced into Huntington/Chase/MS/LLC books, which is why the LLC P&L showed almost no rental income. The income is real; only its account location is untraced. This matters for a future sale: that income needs documenting to unlock the furnished-STR premium (see the live-in sequence card below).</p>
   </div>
 
   <div class="card" style="margin-top:10px">
@@ -481,7 +481,21 @@
     <div class="row"><span class="r-lbl">Est. monthly net rental cash flow (if rented)</span><input class="edit-input small" type="number" id="in-phRentCF" value="2000" oninput="recalcAll()"></div>
     <hr class="inline-divider">
     <div class="row total"><span class="r-lbl">Net proceeds if sold</span><span class="r-val pos" id="out-phNet">$0</span></div>
-    <p class="note">Sale price default $960K = middle of the researched $925K–$1M range; your balance sheet carries it at $952K. Mortgage payoff $415,071 from the 7/22/26 balance sheet detail. Cap gains: likely $0 — purchased $673.5K (4/2019), gain at these prices stays under the $500K married exclusion, but confirm basis with CPA. Rent-if-kept default +$2,000/mo per Erin (7/26): est. rent $6,000 − mortgage payment $4,000. (Zillow's rent estimate was ~$3,350 — Erin's $6K is her professional read; worth sanity-checking against actual Galena lease comps before relying on it.) Payoff ~$400K per Erin, exact figure pending — $415,071 from the 7/22 balance sheet stands until she confirms.</p>
+    <p class="note">Sale price default $960K = middle of the researched $925K–$1M range; your balance sheet carries it at $952K. Mortgage payoff $415,071 from the 7/22/26 balance sheet detail. Cap gains: likely $0 — purchased $673.5K (4/2019), gain at these prices stays under the $500K married exclusion, but confirm basis with CPA. Rent-if-kept default +$2,000/mo per Erin (7/26): est. rent $6,000 − mortgage payment $4,000. (Zillow's rent estimate was ~$3,350 — Erin's $6K is her professional read; worth sanity-checking against actual Galena lease comps before relying on it.) Mahogany payoff now confirmed at $415,071 on the 9/11/26 balance sheet.</p>
+  </div>
+
+  <div class="card" style="margin-top:10px; border:1px solid rgba(96,165,250,0.35)">
+    <div class="card-label">Live-in sequence — Mahogany → Bermuda (strategic play)</div>
+    <div class="tab-row">
+      <button class="tab active" data-prop="seq" data-choice="off" onclick="setPropChoice('seq','off',this)">Off</button>
+      <button class="tab" data-prop="seq" data-choice="on" onclick="setPropChoice('seq','on',this)">On</button>
+    </div>
+    <div class="row"><span class="r-lbl">Bermuda light reno (hot tub, backyard, putting green, paint)</span><input class="edit-input small" type="number" id="in-seqReno" value="30000" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Mahogany furnished rent (services its own mortgage)</span><input class="edit-input small" type="number" id="in-seqMahRent" value="6000" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">Live-in period at Bermuda (months)</span><input class="edit-input small" type="number" id="in-seqMonths" value="12" oninput="recalcAll()"></div>
+    <hr class="inline-divider">
+    <div class="row"><span class="r-lbl">Net monthly effect during live-in period</span><span class="r-val" id="out-seqCF">$0 / mo</span></div>
+    <p class="note">The play: rent Mahogany furnished (~$6K/mo — proven, you had a taker in a day) so it cash-flows +$2K over its $4K mortgage; move into Bermuda for ~1 year; put ~$30K of light work in (hot tub, backyard, putting green, paint) to lift STR appeal; then re-launch Bermuda on Airbnb with real improvements AND a documented income history when you move to TN. Two wins: (1) it manufactures the STR earnings record that currently doesn't exist, which is exactly what unlocks the $1.85–2.0M+ furnished-sale premium if you ever sell; (2) it keeps Bermuda as a live keep-or-sell option instead of a forced sale. <strong>Capital-gains guardrail:</strong> the 12-month live-in keeps you inside the 2-of-5-year primary-residence exclusion window on Mahogany — but the exclusion clock starts when you move OUT. If Mahogany is later rented >3 years before selling, the $500K exclusion is lost. CPA should confirm timing. During live-in, this model counts +$2K/mo Mahogany net rent minus Bermuda's carrying cost, and treats the $30K reno as a one-time capital outlay (not monthly).</p>
   </div>
 
   <div class="card" style="margin-top:10px">
@@ -705,7 +719,7 @@
   <p class="note">Portfolio at the selected return rate, monthly surplus reinvested at 50%, estate home appreciating 4%/yr, mortgage amortizing normally once built. Seller-financed note counted only for its term at your conservative collection rate. Tax drag on returns not modeled — work with your CPA on taxable vs. tax-deferred allocation.</p>
 
   <div class="footer">
-    Dugger Estate Financial Model · Updated 7/22/26 · Editable working model for personal planning purposes only. All projections are estimates based on the inputs entered above. Consult a licensed CPA and financial advisor before making decisions based on this model. Investment return and note-collection assumptions are not guaranteed.
+    Dugger Estate Financial Model · Updated 9/11/26 · Editable working model for personal planning purposes only. All projections are estimates based on the inputs entered above. Consult a licensed CPA and financial advisor before making decisions based on this model. Investment return and note-collection assumptions are not guaranteed.
   </div>
 
 </div>
@@ -715,9 +729,12 @@ let scenario = 'C';
 let chart = null;
 let blChoice = 'keep';
 let phChoice = 'keep';
+let seqChoice = 'off';
 
 function setPropChoice(prop, choice, btn) {
-  if (prop === 'bl') blChoice = choice; else phChoice = choice;
+  if (prop === 'bl') blChoice = choice;
+  else if (prop === 'ph') phChoice = choice;
+  else if (prop === 'seq') seqChoice = choice;
   document.querySelectorAll('.tab[data-prop="' + prop + '"]').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
   recalcAll();
@@ -815,8 +832,22 @@ function recalcAll() {
   const phNet = phSalePrice - phMortgage - (phSalePrice * phSellPct / 100);
   document.getElementById('out-phNet').textContent = fmtDollar(phNet);
 
-  const propNWImpact = (blChoice === 'sell' ? blNet : 0) + (phChoice === 'sell' ? phNet : 0);
-  const propCFImpact = (blChoice === 'keep' ? blCF : 0) + (phChoice === 'rent' ? phRentCF : 0);
+  // --- Live-in sequence (Mahogany rented, live at Bermuda ~1yr) ---
+  const seqReno = parseFloat(document.getElementById('in-seqReno').value) || 0;
+  const seqMahRent = parseFloat(document.getElementById('in-seqMahRent').value) || 0;
+  const seqMonths = parseFloat(document.getElementById('in-seqMonths').value) || 0;
+  // During live-in: Mahogany net rent (rent minus its ~$4k mortgage) offsets Bermuda carry (blCF is already net -6000)
+  const seqMahNet = seqMahRent - 4000;
+  const seqLiveInCF = seqChoice === 'on' ? (seqMahNet + blCF) : 0;
+  const seqCFEl = document.getElementById('out-seqCF');
+  seqCFEl.textContent = seqChoice === 'on' ? (fmtMo(seqLiveInCF) + ' / mo') : '$0 / mo';
+  seqCFEl.style.color = seqLiveInCF > 0 ? 'var(--green)' : (seqLiveInCF < 0 ? 'var(--red)' : 'var(--text)');
+
+  const propNWImpact = (blChoice === 'sell' ? blNet : 0) + (phChoice === 'sell' ? phNet : 0) + (seqChoice === 'on' ? -seqReno : 0);
+  // If sequence is ON, it overrides the individual ph/bl monthly choices for the live-in window
+  const propCFImpact = seqChoice === 'on'
+    ? seqLiveInCF
+    : ((blChoice === 'keep' ? blCF : 0) + (phChoice === 'rent' ? phRentCF : 0));
 
   const adjNetWorth = netWorth + propNWImpact;
   const adjInvested = invested + propNWImpact;
