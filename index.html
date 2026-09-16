@@ -439,9 +439,19 @@
     <div class="row"><span class="r-lbl">Estimated usable borrowing line</span><input class="edit-input small" type="number" id="in-msBorrowable" value="2500000" oninput="recalcAll()"></div>
     <p class="note" style="margin-top:8px">Confirmed from June 30 '26 statements — MS-visible total ~$4.03M: EDJB $1.73M (of which $1.06M cash/MMF and $674K externally-held alternatives incl. Blue Owl RE — the alternatives likely NOT borrowable), Select UMA $1.27M (ETFs), Madison SAP $809K (corp bonds + treasuries + cash), D&D Enterprises $212K (mutual funds), plus small IRA/GFX accounts. Marginable base ≈ $3.35M; at 70–90% advance rates that's ~$2.3–3.0M of borrowing power — Erin's $2.5M estimate checks out. June statements show no existing Liquidity Access Line balance drawn. Confirm exact advance rates with Michael Brunner before treating $2.5M as firm.</p>
   </div>
+  <div class="card" style="margin-top:10px; border:1px solid rgba(96,165,250,0.35)">
+    <div class="card-label">Per-square-foot build estimator — from TJ (9/15/26 meeting)</div>
+    <div class="row"><span class="r-lbl">Main house size (SF)</span><input class="edit-input small" type="number" id="in-sqft" value="5450" oninput="recalcAll()"></div>
+    <div class="row"><span class="r-lbl">GC markup % (TJ ~5% + Trevor ~3% = ~8%)</span><input class="edit-input small" type="number" id="in-gcMarkup" value="8" oninput="recalcAll()"></div>
+    <hr class="inline-divider">
+    <div class="row"><span class="r-lbl">$200/SF — TJ low (optimistic floor)</span><span class="r-val" id="out-sf200">$1.18M</span></div>
+    <div class="row"><span class="r-lbl">$300/SF — TJ high (finish-driven)</span><span class="r-val" id="out-sf300">$1.77M</span></div>
+    <div class="row total"><span class="r-lbl">$400/SF — luxury-custom (your own market research)</span><span class="r-val gold" id="out-sf400">$2.35M</span></div>
+    <p class="note" style="margin-top:8px">TJ's ballpark is $200–300/SF, but he was explicit that <em>finishes drive the number</em> — "you can get into some custom stuff and spend money in a hurry." Your earlier market research put luxury-custom in Gallatin/Sumner at $350–550/SF. Your feature set (infinity pool, safe room, hidden theater, two-island kitchen, 24-ft great room, high-end finishes) is a <em>luxury</em> build, not a standard one — so realistically you land at the top of TJ's range or into the luxury tier, not the $200 floor. Figures above include the GC markup. <strong>The barndominium is NOT in any of these numbers</strong> — it must be estimated separately (a ~4,000 SF second building with a gym, two kitchens, STR suite, offices). Scenario C's $2.0M target lines up with ~$300/SF + markup, which is why it's the realistic main-house case, not the optimistic one.</p>
+  </div>
   <div class="card" style="margin-top:10px">
     <div class="card-label">Scenario comparison against both ceilings</div>
-    <div class="row"><span class="r-lbl">Scenario C build cost (TJ estimate)</span><span class="r-val" id="out-scenCcost">$2.00M</span><span class="badge" id="out-scenCflag">—</span></div>
+    <div class="row"><span class="r-lbl">Scenario C build cost (TJ realistic, ~$300/SF)</span><span class="r-val" id="out-scenCcost">$2.00M</span><span class="badge" id="out-scenCflag">—</span></div>
     <div class="row"><span class="r-lbl">Scenario B build cost</span><span class="r-val" id="out-scenBcost">$2.45M</span><span class="badge" id="out-scenBflag">—</span></div>
     <div class="row"><span class="r-lbl">Scenario A build cost</span><span class="r-val" id="out-scenAcost">$3.15M</span><span class="badge" id="out-scenAflag">—</span></div>
   </div>
@@ -855,6 +865,14 @@ function recalcAll() {
   const propCFEl = document.getElementById('out-propCF');
   propCFEl.textContent = fmtMo(propCFImpact) + ' / mo';
   propCFEl.style.color = propCFImpact > 0 ? 'var(--green)' : (propCFImpact < 0 ? 'var(--red)' : 'var(--text)');
+
+  // --- Per-SF build estimator (TJ figures) ---
+  const sqft = parseFloat(document.getElementById('in-sqft').value) || 0;
+  const gcMarkup = parseFloat(document.getElementById('in-gcMarkup').value) || 0;
+  const mk = 1 + gcMarkup / 100;
+  document.getElementById('out-sf200').textContent = fmtM(sqft * 200 * mk);
+  document.getElementById('out-sf300').textContent = fmtM(sqft * 300 * mk);
+  document.getElementById('out-sf400').textContent = fmtM(sqft * 400 * mk);
 
   // --- House budget ceiling (Erin's % of net worth framework) ---
   const nwPct = parseFloat(document.getElementById('nwPctSlider').value);
