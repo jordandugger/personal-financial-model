@@ -3,1094 +3,950 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dugger Estate — Financial Model</title>
+<title>Dugger Estate — Build &amp; Financial Model</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
+
   @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+  :root{--bg:#0f0f0f;--surface:#171717;--surface2:#1e1e1e;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);--text:#f0ede8;--muted:#8a8680;--hint:#555250;--gold:#c9a96e;--gold-dim:rgba(201,169,110,0.15);--gold-dim2:rgba(201,169,110,0.08);--green:#4ade80;--green-dim:rgba(74,222,128,0.12);--red:#f87171;--red-dim:rgba(248,113,113,0.1);--amber:#fbbf24;--amber-dim:rgba(251,191,36,0.1);--blue:#60a5fa;--blue-dim:rgba(96,165,250,0.1);--radius:10px;--radius-sm:6px;--s1:#161616;--s2:#1d1d1d;--s3:#242424;--b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);--b3:rgba(255,255,255,0.18);--gold2:rgba(201,169,110,0.18);--gold3:rgba(201,169,110,0.08);--green2:rgba(82,201,122,0.14);--red2:rgba(240,112,112,0.12);--amber2:rgba(240,180,41,0.12);--blue2:rgba(93,168,240,0.12);--r:10px;--r2:7px;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;padding:48px 24px 80px}
+  .page{max-width:860px;margin:0 auto}
+  .header{margin-bottom:48px}
+  .header .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:400}
+  .header h1{font-family:'DM Serif Display',serif;font-size:clamp(28px,5vw,42px);font-weight:400;line-height:1.15;margin-bottom:8px}
+  .header .subtitle{font-size:14px;color:var(--muted);line-height:1.6}
+  .divider{border:none;border-top:1px solid var(--border);margin:40px 0}
+  .section-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--hint);font-weight:500;margin-bottom:14px;margin-top:36px}
+  .section-label:first-of-type{margin-top:0}
+  .metric-grid{display:grid;gap:10px}
+  .metric-grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  .metric-grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:600px){.metric-grid.cols-4{grid-template-columns:repeat(2,1fr)}.metric-grid.cols-3{grid-template-columns:repeat(2,1fr)}}
+  .metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+  .metric .lbl{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .metric .val{font-family:'DM Serif Display',serif;font-size:22px;color:var(--text)}
+  .metric .sub{font-size:11px;color:var(--hint);margin-top:4px}
+  .metric.gold{border-color:rgba(201,169,110,0.25)}.metric.gold .val{color:var(--gold)}
+  .metric.red{border-color:rgba(248,113,113,0.3)}.metric.red .val{color:var(--red)}
+  .metric.green{border-color:rgba(74,222,128,0.3)}.metric.green .val{color:var(--green)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:10px}
+  .card .card-label{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.05em;margin-bottom:14px;text-transform:uppercase}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border)}
+  .row:last-child{border-bottom:none}
+  .row .r-lbl{color:var(--muted)}.row .r-val{font-weight:500;color:var(--text)}
+  .row .r-val.pos{color:var(--green)}.row .r-val.neg{color:var(--red)}.row .r-val.warn{color:var(--amber)}.row .r-val.gold{color:var(--gold)}
+  .row.total{margin-top:6px;padding-top:10px;border-top:1px solid var(--border2);border-bottom:none;font-weight:500}
+  .row.total .r-lbl{color:var(--text);font-size:14px}.row.total .r-val{font-size:17px}
+  .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;margin-left:6px;vertical-align:middle}
+  .badge.green{background:var(--green-dim);color:var(--green)}.badge.amber{background:var(--amber-dim);color:var(--amber)}
+  .tab-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+  .tab{padding:8px 16px;border-radius:var(--radius-sm);border:1px solid var(--border2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;background:transparent;color:var(--muted);transition:all .18s;text-align:left}
+  .tab small{display:block;font-size:11px;color:var(--hint)}
+  .tab:hover{border-color:var(--gold);color:var(--text)}
+  .tab.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);font-weight:500}
+  .tab.active small{color:var(--gold)}
+  .slider-block{margin:0 0 24px}
+  .slider-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .slider-header .s-lbl{font-size:13px;color:var(--muted)}
+  .slider-header .s-val{font-family:'DM Serif Display',serif;font-size:24px;color:var(--gold)}
+  .slider-subrow{display:flex;gap:24px;margin-bottom:10px;font-size:12px;color:var(--hint);flex-wrap:wrap}
+  input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--border2);border-radius:2px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);cursor:pointer;border:2px solid var(--bg)}
+  .alert{border-radius:var(--radius);padding:14px 18px;font-size:12.5px;line-height:1.65;margin-bottom:10px}
+  .alert.amber{background:var(--amber-dim);border:1px solid rgba(251,191,36,.25);color:#e6aa1a}
+  .alert.green{background:var(--green-dim);border:1px solid rgba(74,222,128,.25);color:#3ab868}
+  .alert.gold{background:var(--gold-dim2);border:1px solid rgba(201,169,110,.2);color:var(--gold)}
+  .alert strong{font-weight:500}
+  .chart-container{position:relative;width:100%;height:280px;margin:16px 0 8px}
+  .phase-header{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:14px;text-transform:uppercase;letter-spacing:.05em}
+  .phase-tag{display:inline-block;font-size:10px;background:var(--surface2);color:var(--hint);padding:2px 7px;border-radius:4px;margin-left:6px;text-transform:none;letter-spacing:0;font-weight:400}
+  .note{font-size:11px;color:var(--hint);line-height:1.6;margin-top:8px}
+  .inline-divider{border:none;border-top:1px solid var(--border);margin:12px 0}
+  .footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--border);font-size:11px;color:var(--hint);line-height:1.7}
+  .surplus-display{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+  .surplus-display .s-num{font-family:'DM Serif Display',serif;font-size:32px;color:var(--green)}
+  .surplus-display .s-label{font-size:13px;color:var(--muted)}
+  table.cmp{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.cmp th{text-align:right;color:var(--hint);font-weight:500;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border2)}
+  table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+  table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--border);color:var(--muted);white-space:nowrap}
+  table.cmp td:first-child{color:var(--text)}
+  table.cmp tr.tot td{color:var(--text);font-weight:500;border-top:1px solid var(--border2);background:var(--surface2)}
+  table.cmp td.on{color:var(--gold);font-weight:500}
+  table.cmp td.ok{color:var(--green)}table.cmp td.bad{color:var(--red)}
 
-  :root {
-    --bg: #0f0f0f;
-    --surface: #171717;
-    --surface2: #1e1e1e;
-    --border: rgba(255,255,255,0.08);
-    --border2: rgba(255,255,255,0.14);
-    --text: #f0ede8;
-    --muted: #8a8680;
-    --hint: #555250;
-    --gold: #c9a96e;
-    --gold-dim: rgba(201,169,110,0.15);
-    --gold-dim2: rgba(201,169,110,0.08);
-    --green: #4ade80;
-    --green-dim: rgba(74,222,128,0.12);
-    --red: #f87171;
-    --red-dim: rgba(248,113,113,0.1);
-    --amber: #fbbf24;
-    --amber-dim: rgba(251,191,36,0.1);
-    --blue: #60a5fa;
-    --blue-dim: rgba(96,165,250,0.1);
-    --radius: 10px;
-    --radius-sm: 6px;
-  }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+.cl .header{margin-bottom:44px}
+.cl .header .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:400}
+.cl .header h1{font-family:'DM Serif Display',serif;font-size:clamp(30px,5vw,46px);font-weight:400;line-height:1.1;margin-bottom:10px}
+.cl .header .sub{font-size:14px;color:var(--muted);line-height:1.65;max-width:640px}
+.cl .sec-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--hint);font-weight:500;margin:44px 0 16px}
+.cl hr.div{border:none;border-top:1px solid var(--b1);margin:44px 0}
+.cl .tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.cl .tab{padding:9px 18px;border-radius:var(--r2);border:1px solid var(--b2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;background:transparent;color:var(--muted);transition:all .15s;font-weight:400}
+.cl .tab:hover{border-color:var(--gold);color:var(--text)}
+.cl .tab.on{background:var(--gold2);border-color:var(--gold);color:var(--gold);font-weight:500}
+.cl .tab small{display:block;font-size:11px;color:var(--hint);font-weight:300}
+.cl .tab.on small{color:var(--gold)}
+.cl .mg{display:grid;gap:10px}
+.cl .mg.c4{grid-template-columns:repeat(4,1fr)}
+.cl .mg.c3{grid-template-columns:repeat(3,1fr)}
+.cl .mg.c2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:600px){.mg.c4{grid-template-columns:repeat(2,1fr)}.mg.c3{grid-template-columns:repeat(2,1fr)}}
+.cl .m{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:14px 16px}
+.cl .m .ml{font-size:11px;color:var(--muted);margin-bottom:5px}
+.cl .m .mv{font-family:'DM Serif Display',serif;font-size:22px;color:var(--text)}
+.cl .m .ms{font-size:11px;color:var(--hint);margin-top:3px}
+.cl .m.gold{border-color:rgba(201,169,110,.22)}.m.gold .mv{color:var(--gold)}
+.cl .m.green{border-color:rgba(82,201,122,.2)}.m.green .mv{color:var(--green)}
+.cl .m.amber{border-color:rgba(240,180,41,.2)}.m.amber .mv{color:var(--amber)}
+.cl .m.red{border-color:rgba(240,112,112,.25)}.m.red .mv{color:var(--red)}
+.cl .card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:20px 22px;margin-bottom:10px}
+.cl .card-head{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:16px}
+.cl .row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;font-size:13px;border-bottom:1px solid var(--b1)}
+.cl .row:last-child{border-bottom:none}
+.cl .rl{color:var(--muted)}.rv{font-weight:500;color:var(--text)}
+.cl .rv.g{color:var(--green)}.rv.r{color:var(--red)}.rv.a{color:var(--amber)}.rv.gold{color:var(--gold)}.rv.b{color:var(--blue)}
+.cl .row.tot{margin-top:8px;padding-top:10px;border-top:1px solid var(--b2);border-bottom:none}
+.cl .row.tot .rl{color:var(--text);font-size:14px}.row.tot .rv{font-size:16px}
+.cl .row.sub .rl{color:var(--hint);padding-left:14px}
+.cl .idiv{border:none;border-top:1px solid var(--b1);margin:12px 0}
+.cl .alert{border-radius:var(--r);padding:14px 18px;font-size:13px;line-height:1.65;margin-bottom:10px}
+.cl .alert.amber{background:var(--amber2);border:1px solid rgba(240,180,41,.2);color:#d4a020}
+.cl .alert.green{background:var(--green2);border:1px solid rgba(82,201,122,.22);color:#3db860}
+.cl .alert.gold{background:var(--gold3);border:1px solid rgba(201,169,110,.18);color:var(--gold)}
+.cl .alert.red{background:var(--red2);border:1px solid rgba(240,112,112,.22);color:var(--red)}
+.cl .alert strong{font-weight:500}
+.cl .draws-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.cl .draw-pill{flex:1;min-width:120px;background:var(--s2);border:1px solid var(--b2);border-radius:var(--r2);padding:10px 12px}
+.cl .draw-pill .dp-label{font-size:10px;color:var(--hint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.cl .draw-pill .dp-phase{font-size:12px;color:var(--muted);margin-bottom:6px}
+.cl .draw-pill .dp-amt{font-family:'DM Serif Display',serif;font-size:18px;color:var(--gold)}
+.cl .draw-pill .dp-pct{font-size:11px;color:var(--hint);margin-top:2px}
+.cl .tbl-wrap{overflow-x:auto;margin:4px 0 8px}
+.cl table{width:100%;border-collapse:collapse;font-size:12px}
+.cl thead tr{border-bottom:1px solid var(--b2)}
+.cl thead th{padding:8px 12px;text-align:right;color:var(--hint);font-weight:500;font-size:10px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.cl thead th:first-child{text-align:left}
+.cl tbody tr{border-bottom:1px solid var(--b1)}
+.cl tbody tr:hover{background:var(--s2)}
+.cl tbody tr.draw-row{background:var(--gold3)}
+.cl tbody td{padding:7px 12px;text-align:right;color:var(--muted);white-space:nowrap}
+.cl tbody td:first-child{text-align:left;color:var(--text)}
+.cl tbody tr.tot-row td{color:var(--text);font-weight:500;border-top:1px solid var(--b2);background:var(--s2)}
+.cl tbody tr.hl td{color:var(--gold)}
+.cl .badge-draw{display:inline-block;font-size:9px;padding:1px 6px;background:var(--gold2);color:var(--gold);border-radius:3px;margin-left:4px;font-weight:500}
+.cl .chart-wrap{position:relative;height:280px;margin:14px 0 6px}
+.cl .perm-card{background:var(--s1);border:1px solid rgba(201,169,110,.2);border-radius:var(--r);padding:24px 26px}
+.cl .perm-headline{font-family:'DM Serif Display',serif;font-size:36px;color:var(--gold);margin-bottom:4px}
+.cl .perm-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.cl .waterfall{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.cl .wf-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:var(--r2);background:var(--s2);font-size:13px}
+.cl .wf-item .wl{color:var(--muted);display:flex;align-items:center;gap:8px}.wf-item .wr{font-weight:500}
+.cl .wf-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cl .wf-total{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:var(--r);background:var(--gold2);border:1px solid rgba(201,169,110,.25);font-size:14px;font-weight:500;margin-top:4px}
+.cl .wf-total .wr{font-family:'DM Serif Display',serif;font-size:24px;color:var(--gold)}
+.cl .sl-block{margin:0 0 28px}
+.cl .sl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.cl .sl-lbl{font-size:13px;color:var(--muted)}
+.cl .sl-val{font-family:'DM Serif Display',serif;font-size:26px;color:var(--gold)}
+.cl input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:var(--b2);border-radius:2px;outline:none}
+.cl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);cursor:pointer;border:2px solid var(--bg)}
+.cl .ceil-bar{height:10px;background:var(--s3);border-radius:5px;position:relative;margin:14px 0 6px;overflow:hidden}
+.cl .ceil-fill{height:100%;border-radius:5px;background:var(--green);transition:width .3s}
+.cl .ceil-fill.over{background:var(--red)}
+.cl .ceil-mark{position:absolute;top:-4px;width:2px;height:18px;background:var(--text)}
+.cl .note{font-size:11px;color:var(--hint);line-height:1.6;margin-top:6px}
+.cl .footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--b1);font-size:11px;color:var(--hint);line-height:1.7}
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 300;
-    min-height: 100vh;
-    padding: 48px 24px 80px;
-  }
+.cl .sec-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--hint);font-weight:500;margin:44px 0 16px}
+.cl .card-head{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:16px}
+.cl .row{padding:6px 0} .cl .rl{color:var(--muted)} .cl .rv{font-weight:500;color:var(--text)}
+.cl .rv.g{color:var(--green)}.cl .rv.r{color:var(--red)}.cl .rv.a{color:var(--amber)}.cl .rv.gold{color:var(--gold)}
+.cl .row.tot{margin-top:8px;padding-top:10px;border-top:1px solid var(--border2);border-bottom:none}
+.cl .row.tot .rl{color:var(--text);font-size:14px}.cl .row.tot .rv{font-size:16px}
+.cl .row.sub .rl{color:var(--hint);padding-left:14px}
+.cl .idiv{border:none;border-top:1px solid var(--border);margin:12px 0}
+.cl .m{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.cl .m .ml{font-size:11px;color:var(--muted);margin-bottom:5px}
+.cl .m .mv{font-family:'DM Serif Display',serif;font-size:22px;color:var(--text)}
+.cl .m .ms{font-size:11px;color:var(--hint);margin-top:3px}
+.cl .m.gold .mv{color:var(--gold)}.cl .m.green .mv{color:var(--green)}.cl .m.amber .mv{color:var(--amber)}.cl .m.red .mv{color:var(--red)}
+.cl .mg{display:grid;gap:10px}.cl .mg.c4{grid-template-columns:repeat(4,1fr)}.cl .mg.c3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:600px){.cl .mg.c4,.cl .mg.c3{grid-template-columns:repeat(2,1fr)}}
+.cl hr.div{border:none;border-top:1px solid var(--border);margin:44px 0}
+.cl .alert.red{background:var(--red2);border:1px solid rgba(240,112,112,.22);color:var(--red)}
+/* top-level view tabs */
+.views{display:flex;gap:0;border-bottom:1px solid var(--border2);margin:28px 0 32px}
+.view{padding:12px 22px;font-size:14px;color:var(--muted);cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px}
+.view.on{color:var(--gold);border-bottom-color:var(--gold);font-weight:500}
+.panel{display:none}.panel.on{display:block}
+.psf-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.psf-bar .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--hint)}
+.glance{--card:var(--surface);--ink:var(--text);--line:var(--border2);
+  --sd:#1E3A2D;--sd-ink:#7FC9A1;--dd:#1E2F45;--dd-ink:#8FB8EA;--cd:#4A2A1D;--cd-ink:#E89A78;
+  --erin:#D1A3E3;--erin-soft:#3C2546;--warn:#E89A78;--display:'DM Serif Display',serif;--body:'DM Sans',sans-serif;font-size:15px;line-height:1.5}
+.glance h2{font-family:var(--display);font-weight:400;font-size:24px;margin:40px 0 12px;color:var(--text)}
+.glance .sub{color:var(--muted);margin:0 0 20px}
+.glance ul{margin:0;padding-left:20px;color:var(--muted)}
+.glance li b{color:var(--text);font-weight:500}
+.glance p{color:var(--muted)}
+.glance .card p{color:var(--muted)}
+.glance table{font-size:13px}
+.glance th.on,.glance td.on{color:var(--gold)}
 
-  .page { max-width: 860px; margin: 0 auto; }
 
-  .header { margin-bottom: 48px; }
-  .header .eyebrow {
-    font-size: 11px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 12px;
-    font-weight: 400;
-  }
-  .header h1 {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(28px, 5vw, 42px);
-    font-weight: 400;
-    line-height: 1.15;
-    color: var(--text);
-    margin-bottom: 8px;
-  }
-  .header .subtitle {
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.6;
-  }
+.glance h1{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.1;margin:0 0 4px}
+.glance h2{font-family:var(--display);font-weight:700;font-size:21px;margin:36px 0 12px}
+.glance .sub{color:var(--muted);margin:0 0 24px}
+.glance .months{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.glance .month{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.glance .month h3{margin:0 0 8px;font-family:var(--display);font-size:16px;font-weight:700}
+.glance .dow, .glance .days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.glance .dow div{font-size:10px;color:var(--muted);text-align:center}
+.glance .days div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:5px;font-variant-numeric:tabular-nums}
+.glance .days .sd{background:var(--sd);color:var(--sd-ink)}
+.glance .days .dd{background:var(--dd);color:var(--dd-ink)}
+.glance .days .cd{background:var(--cd);color:var(--cd-ink)}
+.glance .days .slip{border:1.5px dashed var(--cd-ink);color:var(--cd-ink)}
+.glance .days .today{outline:2px solid var(--erin);outline-offset:-2px;font-weight:600}
+.glance .days .mark{position:relative}
+.glance .days .mark::after{content:"";position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--erin)}
+.glance .legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;font-size:13px;color:var(--muted)}
+.glance .legend span{display:inline-flex;align-items:center;gap:6px}
+.glance .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.glance .cards{display:grid;gap:12px}
+.glance .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-left:6px solid var(--line)}
+.glance .card.sd{border-left-color:var(--sd-ink)}.card.dd{border-left-color:var(--dd-ink)}.card.cd{border-left-color:var(--cd-ink)}
+.glance .card h3{margin:0;font-family:var(--display);font-size:18px}
+.glance .card .when{color:var(--muted);font-size:14px;margin:2px 0 8px}
+.glance .card p{margin:0 0 6px}
+.glance .you{background:var(--erin-soft);color:var(--erin);border-radius:8px;padding:8px 12px;font-size:15px;margin-top:8px}
+.glance .you b{font-weight:600}
+.glance table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+.glance th, .glance td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.glance th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.glance td.n, .glance th.n{text-align:right;white-space:nowrap}
+.glance tr.total td{font-weight:600;border-top:2px solid var(--line)}
+.glance tr:last-child td{border-bottom:none}
+.glance .callout{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:14px}
+.glance .callout b{color:var(--warn)}
+.glance .note{font-size:14px;color:var(--muted);margin-top:10px}
+.glance ul{margin:0;padding-left:20px}
+@media (max-width:620px){.glance .months{grid-template-columns:1fr}}
 
-  .divider {
-    border: none;
-    border-top: 1px solid var(--border);
-    margin: 40px 0;
-  }
-
-  .section-label {
-    font-size: 10px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--hint);
-    font-weight: 500;
-    margin-bottom: 14px;
-    margin-top: 36px;
-  }
-  .section-label:first-of-type { margin-top: 0; }
-
-  /* Metric cards */
-  .metric-grid { display: grid; gap: 10px; }
-  .metric-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-  .metric-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-  .metric-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-  @media (max-width: 600px) {
-    .metric-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
-    .metric-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  .metric {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-  }
-  .metric .lbl {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 6px;
-    font-weight: 400;
-  }
-  .metric .val {
-    font-family: 'DM Serif Display', serif;
-    font-size: 22px;
-    color: var(--text);
-  }
-  .metric .sub {
-    font-size: 11px;
-    color: var(--hint);
-    margin-top: 4px;
-  }
-  .metric.gold { border-color: rgba(201,169,110,0.25); }
-  .metric.gold .val { color: var(--gold); }
-
-  /* Card */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px 20px;
-    margin-bottom: 10px;
-  }
-  .card .card-label {
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 500;
-    letter-spacing: .05em;
-    margin-bottom: 14px;
-    text-transform: uppercase;
-  }
-
-  /* Rows */
-  .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 5px 0;
-    font-size: 13px;
-    border-bottom: 1px solid var(--border);
-  }
-  .row:last-child { border-bottom: none; }
-  .row .r-lbl { color: var(--muted); }
-  .row .r-val { font-weight: 500; color: var(--text); }
-  .row .r-val.pos { color: var(--green); }
-  .row .r-val.neg { color: var(--red); }
-  .row .r-val.warn { color: var(--amber); }
-  .row .r-val.gold { color: var(--gold); }
-  .row.total {
-    margin-top: 6px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border2);
-    border-bottom: none;
-    font-weight: 500;
-  }
-  .row.total .r-lbl { color: var(--text); font-size: 14px; }
-  .row.total .r-val { font-size: 17px; }
-
-  /* Badges */
-  .badge {
-    display: inline-block;
-    font-size: 10px;
-    padding: 2px 7px;
-    border-radius: 4px;
-    font-weight: 500;
-    margin-left: 6px;
-    vertical-align: middle;
-  }
-  .badge.green { background: var(--green-dim); color: var(--green); }
-  .badge.gold { background: var(--gold-dim); color: var(--gold); }
-  .badge.amber { background: var(--amber-dim); color: var(--amber); }
-  .badge.blue { background: var(--blue-dim); color: var(--blue); }
-
-  /* Tabs */
-  .tab-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-  .tab {
-    padding: 8px 18px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border2);
-    font-size: 13px;
-    font-family: 'DM Sans', sans-serif;
-    cursor: pointer;
-    background: transparent;
-    color: var(--muted);
-    transition: all .18s;
-    font-weight: 400;
-  }
-  .tab:hover { border-color: var(--gold); color: var(--text); }
-  .tab.active {
-    background: var(--gold-dim);
-    border-color: var(--gold);
-    color: var(--gold);
-    font-weight: 500;
-  }
-
-  /* Slider */
-  .slider-block { margin: 0 0 24px; }
-  .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-  .slider-header .s-lbl { font-size: 13px; color: var(--muted); }
-  .slider-header .s-val {
-    font-family: 'DM Serif Display', serif;
-    font-size: 24px;
-    color: var(--gold);
-  }
-  .slider-subrow { display: flex; gap: 24px; margin-bottom: 10px; font-size: 12px; color: var(--hint); }
-  input[type=range] {
-    -webkit-appearance: none;
-    width: 100%;
-    height: 3px;
-    background: var(--border2);
-    border-radius: 2px;
-    outline: none;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--gold);
-    cursor: pointer;
-    border: 2px solid var(--bg);
-  }
-  input[type=range]::-moz-range-thumb {
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    background: var(--gold);
-    cursor: pointer;
-    border: 2px solid var(--bg);
-  }
-
-  /* Alert boxes */
-  .alert {
-    border-radius: var(--radius);
-    padding: 14px 18px;
-    font-size: 12.5px;
-    line-height: 1.65;
-    margin-bottom: 10px;
-  }
-  .alert.amber { background: var(--amber-dim); border: 1px solid rgba(251,191,36,.25); color: #e6aa1a; }
-  .alert.green { background: var(--green-dim); border: 1px solid rgba(74,222,128,.25); color: #3ab868; }
-  .alert.gold { background: var(--gold-dim2); border: 1px solid rgba(201,169,110,.2); color: var(--gold); }
-  .alert strong { font-weight: 500; }
-
-  /* Chart */
-  .chart-container { position: relative; width: 100%; height: 280px; margin: 16px 0 8px; }
-
-  /* Phase header */
-  .phase-header { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 14px; text-transform: uppercase; letter-spacing: .05em; }
-  .phase-tag { display: inline-block; font-size: 10px; background: var(--surface2); color: var(--hint); padding: 2px 7px; border-radius: 4px; margin-left: 6px; text-transform: none; letter-spacing: 0; font-weight: 400; }
-
-  .note { font-size: 11px; color: var(--hint); line-height: 1.6; margin-top: 8px; }
-
-  .inline-divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
-
-  /* Footer */
-  .footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 11px; color: var(--hint); line-height: 1.7; }
-
-  /* Big surplus */
-  .surplus-display {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-top: 6px;
-  }
-  .surplus-display .s-num {
-    font-family: 'DM Serif Display', serif;
-    font-size: 32px;
-    color: var(--green);
-  }
-  .surplus-display .s-label { font-size: 13px; color: var(--muted); }
-
-  /* Editable inputs */
-  .edit-input {
-    background: var(--surface2);
-    border: 1px dashed var(--blue);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 15px;
-    padding: 6px 8px;
-    width: 100%;
-    outline: none;
-  }
-  .edit-input:focus { border-style: solid; border-color: var(--gold); }
-  .edit-input.small { width: 90px; text-align: right; }
-  .metric .edit-input { font-family: 'DM Serif Display', serif; font-size: 18px; margin-top: 2px; }
-  .exp-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .exp-row:last-of-type { border-bottom: none; }
-  .exp-row input[type=text] {
-    flex: 1;
-    background: transparent;
-    border: none;
-    border-bottom: 1px dashed var(--border2);
-    color: var(--muted);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    padding: 4px 2px;
-    outline: none;
-  }
-  .exp-row input[type=text]:focus { color: var(--text); border-bottom-color: var(--gold); }
-  .exp-row input[type=number] {
-    width: 110px;
-    background: var(--surface2);
-    border: 1px dashed var(--blue);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    padding: 5px 8px;
-    text-align: right;
-    outline: none;
-  }
-  .exp-row input[type=number]:focus { border-style: solid; border-color: var(--gold); }
-  .exp-remove {
-    background: none;
-    border: none;
-    color: var(--hint);
-    cursor: pointer;
-    font-size: 15px;
-    padding: 2px 6px;
-    line-height: 1;
-  }
-  .exp-remove:hover { color: var(--red); }
-  .add-btn {
-    margin-top: 12px;
-    background: var(--blue-dim);
-    border: 1px solid rgba(96,165,250,0.3);
-    color: var(--blue);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 12.5px;
-    padding: 7px 14px;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-  }
-  .add-btn:hover { background: rgba(96,165,250,0.18); }
-  .field-inline { display: flex; align-items: center; gap: 8px; }
-  .field-inline .edit-input { width: auto; flex: 1; }
+.glance td.ok{color:var(--green)}.glance td.bad{color:var(--red)}
 </style>
 </head>
 <body>
 <div class="page">
 
   <div class="header">
-    <div class="eyebrow">Dugger Estate · Financial Model · Updated 11/20/26</div>
-    <h1>Net Worth &amp; Budget<br><em>Scenario Model</em></h1>
-    <p class="subtitle">Editable working model — update the net worth, expense, and income figures below (dashed borders = editable) as Erin sends actual numbers. Everything downstream, including the 10-year projection, recalculates automatically. <span class="badge blue">Editable</span> marks live sections.</p>
+    <div class="eyebrow">Dugger Estate · Build &amp; Financial Model · Updated Nov 21, 2026</div>
+    <h1>Brazier Lane<br><em>Build &amp; Cash Flow Model</em></h1>
+    <p class="subtitle">One scenario selector drives all three views. Pick TJ's price per square foot for the 4,250 SF house; the Financial Model shows the full cost stack, cash flow and 10-year trajectory, and the Construction Loan view shows draws, interest ramp and the permanent mortgage.</p>
   </div>
 
-  <!-- Current snapshot -->
-  <div class="section-label">Current financial snapshot <span class="badge blue">Editable</span></div>
-  <div class="alert gold">Figures below reflect the 9/11/26 balance sheet. Edit any field — net worth and every downstream calculation updates immediately.</div>
-  <div class="metric-grid cols-4" style="margin-bottom:10px">
-    <div class="metric"><div class="lbl">Cash &amp; bank</div><input class="edit-input" type="number" id="in-bank" value="585185" oninput="recalcAll()"></div>
-    <div class="metric"><div class="lbl">Invested assets</div><input class="edit-input" type="number" id="in-invested" value="9028605" oninput="recalcAll()"></div>
-    <div class="metric"><div class="lbl">Real estate assets</div><input class="edit-input" type="number" id="in-realestate" value="4791699" oninput="recalcAll()"></div>
-    <div class="metric"><div class="lbl">Other assets</div><input class="edit-input" type="number" id="in-other" value="432000" oninput="recalcAll()"></div>
+  <div class="psf-bar"><span class="lbl">TJ's $/SF, house</span><div class="tab-row" id="tabs" style="margin:0"></div></div>
+
+  <div class="views">
+    <button class="view on" onclick="setView('glance',this)">At a Glance</button>
+    <button class="view" onclick="setView('fin',this)">Financial Model</button>
+    <button class="view" onclick="setView('cl',this)">Construction Loan</button>
   </div>
-  <div class="metric-grid cols-3">
-    <div class="metric"><div class="lbl">Total liabilities</div><input class="edit-input" type="number" id="in-liabilities" value="2172851" oninput="recalcAll()"></div>
-    <div class="metric gold"><div class="lbl">Total assets</div><div class="val" id="out-assets">$14.51M</div></div>
-    <div class="metric gold"><div class="lbl">Net worth</div><div class="val" id="out-nw">$12.35M</div></div>
+
+  <div class="panel glance on" id="panel-glance">
+<p class="sub">Drawing schedule, Erin's part in it, and the budget picture.</p>
+
+
+<div class="months" id="months"></div>
+<div class="legend">
+  <span><i class="sw" style="background:var(--sd)"></i>SD: shapes</span>
+  <span><i class="sw" style="background:var(--dd)"></i>DD: dimensions</span>
+  <span><i class="sw" style="background:var(--cd)"></i>CD: build set</span>
+  <span><i class="sw" style="border:1.5px dashed var(--cd-ink)"></i>CD slip window</span>
+  <span><i class="sw" style="outline:2px solid var(--erin);outline-offset:-2px"></i>Today</span>
+  <span><i class="sw" style="background:var(--erin);width:6px;height:6px;border-radius:50%;margin:0 4px"></i>Decision or payment</span>
+</div>
+
+<h2>The three phases, one line each</h2>
+<div class="cards">
+  <div class="card sd">
+    <h3>SD, Schematic design</h3>
+    <div class="when">Nov 17 to Dec 3. First look week of Nov 23.</div>
+    <p>Where everything sits and how the rooms connect. Free to change now, expensive later.</p>
+    <div class="you"><b>You:</b> walk the first layout with Jordan and say if any room feels wrong. Decide with Jordan on the ground-mount solar by Dec 3.</div>
   </div>
-  <div class="metric-grid cols-2" style="margin-top:10px">
-    <div class="metric"><div class="lbl">Current liquidity (subset of assets above — not additive)</div><input class="edit-input" type="number" id="in-liquidity" value="1755182" oninput="recalcAll()"></div>
-    <div class="metric"><div class="lbl">Months of runway at current expenses</div><div class="val" id="out-runway">83.7</div><div class="sub">liquidity ÷ total monthly expenses</div></div>
+  <div class="card dd">
+    <h3>DD, Design development</h3>
+    <div class="when">Dec 7 to Dec 14. $3,403 to Maurice before it starts.</div>
+    <p>Real dimensions. Kitchen, baths, closets, windows get drawn in detail. Last chance to move walls for free.</p>
+    <div class="you"><b>You:</b> kitchen islands, master bath, closets, scullery. Bring your reference photos. Layout only, not colors yet.</div>
   </div>
-  <div class="card" style="margin-top:10px; border:1px solid rgba(248,113,113,0.45)">
-    <div class="card-label">Backward Hat Capital (BH Capital Fund IX-2) — write-down</div>
-    <div class="row"><span class="r-lbl">Portal balance carried inside "Invested assets" above (unverified)</span><input class="edit-input small" type="number" id="in-bhPortal" value="1677847" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Carry at (% of portal balance)</span><input class="edit-input small" type="number" id="in-bhCarryPct" value="0" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Write-down applied to net worth</span><span class="r-val neg" id="out-bhWritedown">-$1.68M</span></div>
-    <hr class="inline-divider">
-    <div class="row"><span class="r-lbl">Possible clawback if a receiver is appointed</span><input class="edit-input small" type="number" id="in-bhClawback" value="550000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Include clawback as a liability? (1 = yes, 0 = no)</span><input class="edit-input small" type="number" id="in-bhClawbackOn" value="0" oninput="recalcAll()"></div>
-    <div class="row total"><span class="r-lbl">Net worth after BH Capital adjustments</span><span class="r-val gold" id="out-nwAdj">$11.0M</span></div>
-    <p class="note" style="margin-top:8px"><strong>Updated 11/20/26.</strong> Per the Nov 18 summary: $909K in across five entities, $950K confirmed back in Morgan Stanley, net +$41K. Three withdrawals ($350K: Sep 15, Oct 15, Nov 15) unpaid; last payment Aug 14, 2026. The $1.68M portal balance comes from the fund and is not verified, and the portal shows the unpaid withdrawals as paid. Default here is to carry it at 0%. Clawback exposure (up to $550K across the two LLCs that took out more than they put in) is shown but not subtracted unless toggled on; the two IRAs' $450K is already inside the write-down. The $350K owed is NOT counted as incoming cash anywhere in this model. Attorney Mark Maddox engaged. The Nov 4 $50K Huntington wire is a separate fund, not BH Capital.</p>
+  <div class="card cd">
+    <h3>CD, Construction documents</h3>
+    <div class="when">Dec 16 to Dec 23, may run into early January. $3,403 before release.</div>
+    <p>The build set for the crew and the permit office. After this, changes cost money.</p>
+    <div class="you"><b>You:</b> one pass on the lighting and outlet plan. Then you're off until selections start.</div>
+  </div>
+</div>
+
+<h2>Your big season is after the drawings</h2>
+<p>Once ground breaks (likely Jan or Feb), selections come in waves and you lead almost all of them:</p>
+<ul>
+  <li><b>Before ground breaks:</b> exterior stone, siding and roof colors, front door, garage doors</li>
+  <li><b>Framing:</b> pool finish, cabinets, appliances, plumbing fixtures, fireplace stone</li>
+  <li><b>Drywall:</b> tile, countertops, hardwood stain, interior doors, paint, the bold powder room</li>
+  <li><b>Finish:</b> lighting, mirrors, closets, built-ins, window treatments</li>
+  <li><b>After:</b> furniture, rugs, art, landscaping, barndo lounge and gym</li>
+</ul>
+<p class="note">Each wave is also a budget checkpoint. TJ's $300/SF covers the spec as written with solid finishes and good flooring. Fancy cabinetry and exotic stone are what push past it.</p>
+
+<h2>Budget picture</h2>
+<p>TJ's range for the house is $200 to $300 per square foot. With the house at about 4,250 SF, here is phase 1 at each price, in 2026 dollars, land not included. The highlighted column follows the selector at the top of the page.</p>
+<table id="glance-table"></table>
+<div class="callout">
+<b>The honest read:</b> cutting the house to 4,250 SF did more for the budget than anything else. Every $25/SF moves phase 1 about $120K. At $225 or $250 the gap to the $2.5M ceiling is the barndo shell plus the pool; push the pool to year two and we are at or under it. If TJ's $/SF already covers the garage and porch, take another $180K off every column. The biggest unknown left is rock; a soils test before contract narrows it.
+</div>
+<p class="note">House number is TJ's. Everything else is 2026 Middle Tennessee pricing, not bids. Furniture, rugs, art and gym equipment are not in these numbers; that's a separate bucket.</p>
+
+  </div>
+
+  <div class="panel" id="panel-fin">
+
+
+    <div class="alert amber">
+    <strong>What's current and what isn't.</strong> The build side (cost stack, loan, PITI) is current as of Nov 21, 2026. The income side (IFCA seller financing, $8.25M portfolio, home sale proceeds) is still the March 2026 assumption and needs a refresh now that the sale has closed.
+  </div>
+
+  <div class="section-label">Financial snapshot (March 2026)</div>
+  <div class="metric-grid cols-4">
+    <div class="metric gold"><div class="lbl">Net worth</div><div class="val">$10.78M</div><div class="sub">as of mid-2025</div></div>
+    <div class="metric"><div class="lbl">Invested assets</div><div class="val">$7.18M</div><div class="sub">MS + RE + BTC + Forex</div></div>
+    <div class="metric"><div class="lbl">Liquid cash</div><div class="val">$1.08M</div><div class="sub">all accounts</div></div>
+    <div class="metric"><div class="lbl">Total liabilities</div><div class="val">$2.22M</div><div class="sub">mortgages + CC</div></div>
   </div>
 
   <hr class="divider">
 
-  <!-- Monthly expenses -->
-  <div class="section-label">Monthly expenses <span class="badge blue">Editable</span></div>
-  <div class="alert amber">Updated with actual Jan–Apr '26 figures from the IFCA books (Personal Expenses tab) and Erin's numbers. "Actual personal expenses" ran $33,325–$38,911/mo over those 4 months (avg $36,179 below); moms support is a flat $10K/mo ($5K each). <strong>Open question:</strong> confirm with Erin whether primary housing/mortgage is already inside the "actual personal expenses" figure (it's pulled from company-routed spend) or needs its own line — I've added a placeholder row at $0 so you can turn it on without double-counting.</div>
+  <div class="section-label">Business sale — IFCA (March 2026 conservative scenario)</div>
   <div class="card">
-    <div class="card-label">Line items — add rows as needed</div>
-    <div id="expenseRows"></div>
-    <button class="add-btn" onclick="addExpense()">+ Add expense line</button>
-    <hr class="inline-divider">
-    <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="out-totalExp">-$46,179 / mo</span></div>
-    <p class="note" style="margin-top:10px">Actual pre-retirement expense range: Jan $36,560 · Feb $35,919 · Mar $38,911 · Apr $33,325 (avg $36,179). <strong>First two retirement months:</strong> July ~$55,900 normalized (per Erin, ex-taxes/one-offs); August ~$60,000 — but August included a one-time Mexico family villa (~$15–20K, 7 days) that's a clear outlier. Stripping that, the underlying run-rate sits comfortably inside the $50K/mo target. The $46,179 default line above (personal + moms + housing) remains the conservative working figure; adjust upward toward ~$50K if you want to model the fuller lifestyle number.</p>
+    <div class="row"><span class="r-lbl">Total deal value</span><span class="r-val gold">$3,000,000</span></div>
+    <div class="row"><span class="r-lbl">Cash at close</span><span class="r-val pos">+$1,000,000</span></div>
+    <div class="row"><span class="r-lbl">Seller financing (24 months)</span><span class="r-val pos">+$2,000,000</span></div>
+    <div class="row"><span class="r-lbl">Gross monthly seller fin. payment</span><span class="r-val">$83,333 / mo</span></div>
+    <div class="row"><span class="r-lbl">Est. federal capital gains tax (~23.8%)</span><span class="r-val neg">-$595,000</span></div>
+    <div class="row"><span class="r-lbl">Net cash at close (after tax)</span><span class="r-val pos">+$802,000</span></div>
+    <div class="row total"><span class="r-lbl">Net monthly seller fin. (after tax)</span><span class="r-val pos">+$63,500 / mo</span></div>
+    <p class="note" style="margin-top:10px">Assumes installment sale election. ~$500K cost basis assumed. Replace with the actual APA terms.</p>
   </div>
 
-  <hr class="divider">
-
-  <!-- Seller-financed note -->
-  <div class="section-label">Seller-financed note — company sale <span class="badge blue">Editable</span></div>
+  <div class="section-label">Home sales (both primary + lake house)</div>
   <div class="card">
-    <div class="row"><span class="r-lbl">Note balance</span><input class="edit-input small" type="number" id="in-sfBalance" value="3800000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Payment term (months)</span><input class="edit-input small" type="number" id="in-sfTerm" value="36" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Gross scheduled payment / mo</span><input class="edit-input small" type="number" id="in-sfGross" value="72000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Payments received on time (of 36)</span><input class="edit-input small" type="number" id="in-sfPaidCount" value="2" oninput="recalcAll()"></div>
-    <hr class="inline-divider">
-    <div class="alert green" style="margin:12px 0 4px">Early performance: as of Sept 2026, <strong>2 of 36 payments have arrived on time</strong> — a strong start. The model still holds the conservative 55% assumption: two payments in isn't grounds to re-rate a 3-year note, but the track record is being tracked. Nudge the slider up only as the payment history genuinely builds.</div>
-    <div class="slider-block" style="margin:16px 0 4px">
-      <div class="slider-header">
-        <span class="s-lbl">Conservative collection assumption</span>
-        <span class="s-val" id="sfRateDisplay">55%</span>
-      </div>
-      <div class="slider-subrow">
-        <span>0% — assume default</span>
-        <span>55% — conservative (model base)</span>
-        <span>100% — full schedule collected</span>
-      </div>
-      <input type="range" min="0" max="100" step="5" value="55" id="sfRateSlider" oninput="recalcAll()">
-    </div>
-    <div class="row"><span class="r-lbl">Collected to date (on-time payments × gross)</span><span class="r-val pos" id="out-sfCollected">$144,000</span></div>
-    <div class="row total"><span class="r-lbl">Modeled monthly income from note</span><span class="r-val pos" id="out-sfEffective">+$39,600 / mo</span></div>
-    <p class="note" style="margin-top:10px">Note: $72,000 × 36 months = $2.59M against a stated $3.8M balance — the two don't reconcile on a simple straight-line basis, so confirm the actual amortization/balloon structure once final docs are in hand. This model treats the note as contingent income (not a balance-sheet asset), active only for the term above, and defaults to 55% collection per your instruction not to plan around full/guaranteed collection.</p>
+    <div class="row"><span class="r-lbl">Primary home net (after mortgage + realtor)</span><span class="r-val pos">+$402,000</span></div>
+    <div class="row"><span class="r-lbl">Primary home capital gains tax</span><span class="r-val">$0 <span class="badge green">$500K exclusion</span></span></div>
+    <div class="row"><span class="r-lbl">Lake house net (after mortgage + realtor)</span><span class="r-val pos">+$518,000</span></div>
+    <div class="row"><span class="r-lbl">Lake house capital gains tax (~23.8%)</span><span class="r-val neg">-$148,000</span></div>
+    <div class="row total"><span class="r-lbl">Total net from home sales</span><span class="r-val pos">+$772,000</span></div>
   </div>
 
   <hr class="divider">
 
-  <!-- House budget ceiling -->
-  <div class="section-label">How much house can we afford? <span class="badge blue">Editable</span></div>
-  <div class="alert gold">Erin's framework, wired in directly: since you're living off portfolio income rather than a paycheck, the ceiling should be set as a <strong>% of net worth</strong>, not % of take-home pay. She landed on 20% (~$2.5M) using net worth of ~$12.5M. <strong>With BH Capital written to zero (11/20/26) net worth is ~$11.0M and the 20% ceiling is ~$2.2M; with the clawback reserve on, ~$2.1M.</strong> The house-plus-barndo Scenario C (~$2.3M) now sits above the ceiling before pool, site work, safe room and resilience items are priced, and separately cross-checked it against borrowing power at Morgan Stanley — both point to roughly the same number.</div>
-  <div class="metric-grid cols-2">
-    <div class="metric">
-      <div class="lbl">% of net worth allocated to home</div>
-      <input type="range" min="10" max="30" step="1" value="20" id="nwPctSlider" oninput="recalcAll()" style="margin-top:6px">
-      <div class="sub"><span id="nwPctDisplay">20%</span> of net worth (from snapshot above)</div>
-    </div>
-    <div class="metric gold"><div class="lbl">Recommended build/home ceiling</div><div class="val" id="out-nwCeiling">$2.47M</div><div class="sub">net worth × selected %</div></div>
+  
+  <div class="metric-grid cols-4" style="margin-bottom:12px" id="loan-metrics"></div>
+  <div class="card" id="loan-card"></div>
+
+  <div class="section-label">All four side by side</div>
+  <div class="card" style="padding:10px 6px">
+    <table class="cmp" id="cmp"></table>
   </div>
-  <div class="card" style="margin-top:10px">
-    <div class="card-label">Portfolio borrowing power (Morgan Stanley) — cross-check</div>
-    <div class="row"><span class="r-lbl">Securities portfolio value</span><input class="edit-input small" type="number" id="in-msPortfolio" value="4000000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Estimated usable borrowing line</span><input class="edit-input small" type="number" id="in-msBorrowable" value="2500000" oninput="recalcAll()"></div>
-    <p class="note" style="margin-top:8px">Confirmed from June 30 '26 statements — MS-visible total ~$4.03M: EDJB $1.73M (of which $1.06M cash/MMF and $674K externally-held alternatives incl. Blue Owl RE — the alternatives likely NOT borrowable), Select UMA $1.27M (ETFs), Madison SAP $809K (corp bonds + treasuries + cash), D&D Enterprises $212K (mutual funds), plus small IRA/GFX accounts. Marginable base ≈ $3.35M; at 70–90% advance rates that's ~$2.3–3.0M of borrowing power — Erin's $2.5M estimate checks out. June statements show no existing Liquidity Access Line balance drawn. Confirm exact advance rates with Michael Brunner before treating $2.5M as firm.</p>
-  </div>
-  <div class="card" style="margin-top:10px; border:1px solid rgba(96,165,250,0.35)">
-    <div class="card-label">Per-square-foot build estimator — from TJ (9/15/26 meeting)</div>
-    <div class="row"><span class="r-lbl">Main house size (SF)</span><input class="edit-input small" type="number" id="in-sqft" value="4300" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">GC markup % (TJ ~5% + Trevor ~3% = ~8%)</span><input class="edit-input small" type="number" id="in-gcMarkup" value="8" oninput="recalcAll()"></div>
-    <hr class="inline-divider">
-    <div class="row"><span class="r-lbl">$200/SF — TJ low (optimistic floor)</span><span class="r-val" id="out-sf200">$1.18M</span></div>
-    <div class="row"><span class="r-lbl">$300/SF — TJ high (finish-driven)</span><span class="r-val" id="out-sf300">$1.77M</span></div>
-    <div class="row total"><span class="r-lbl">$400/SF — luxury-custom (your own market research)</span><span class="r-val gold" id="out-sf400">$2.35M</span></div>
-    <hr class="inline-divider">
-    <div class="row"><span class="r-lbl">Barndo size (SF)</span><input class="edit-input small" type="number" id="in-barnSqft" value="3800" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Barndo $/SF (placeholder until TJ prices it)</span><input class="edit-input small" type="number" id="in-barnRate" value="225" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Barndo estimate (incl. markup)</span><span class="r-val" id="out-barnCost">$0.92M</span></div>
-    <div class="row total"><span class="r-lbl">House at $300/SF + barndo, combined</span><span class="r-val gold" id="out-combined">$2.31M</span></div>
-    <p class="note" style="margin-top:8px"><strong>Updated 11/20/26:</strong> house program cut to ~4,300 SF (theater, master study and garage suite removed; playroom shrunk; movie night and overflow guests move to the barndo). The design brief's build basis is $300/SF for the house spec. TJ's earlier ballpark was $200–300/SF, but he was explicit that <em>finishes drive the number</em> — "you can get into some custom stuff and spend money in a hurry." Your earlier market research put luxury-custom in Gallatin/Sumner at $350–550/SF. Your feature set (infinity pool, safe room, hidden theater, two-island kitchen, 24-ft great room, high-end finishes) is a <em>luxury</em> build, not a standard one — so realistically you land at the top of TJ's range or into the luxury tier, not the $200 floor. Figures above include the GC markup. <strong>The barndominium is NOT in any of these numbers</strong> — it must be estimated separately (a ~4,000 SF second building with a gym, two kitchens, STR suite, offices). Scenario C's $2.0M target lines up with ~$300/SF + markup, which is why it's the realistic main-house case, not the optimistic one.</p>
-  </div>
-  <div class="card" style="margin-top:10px">
-    <div class="card-label">Scenario comparison against both ceilings</div>
-    <div class="row"><span class="r-lbl">Scenario C (house $300/SF + barndo $0.9M)</span><span class="r-val" id="out-scenCcost">$2.00M</span><span class="badge" id="out-scenCflag">—</span></div>
-    <div class="row"><span class="r-lbl">Scenario B (house $350/SF + barndo $1.1M)</span><span class="r-val" id="out-scenBcost">$2.45M</span><span class="badge" id="out-scenBflag">—</span></div>
-    <div class="row"><span class="r-lbl">Scenario A (house $400/SF + barndo $1.3M)</span><span class="r-val" id="out-scenAcost">$3.15M</span><span class="badge" id="out-scenAflag">—</span></div>
-  </div>
+  <p class="note">House is TJ's $/SF on 4,250 SF conditioned. Garage and porch, barndo shell, pool, rock and site, safe room and systems, utilities and driveway are 2026 Middle Tennessee planning numbers from the Nov 20 research, not bids. Fee is TJ's ~5% plus Trevor's ~3% on everything but the house. Contingency 12%. Soft costs $180K. Land ($525K, paid) excluded. Deferred items ($380K: barndo pods, asphalt, more solar, cistern) are cash as you go, not financed. If TJ's $/SF already includes the garage, porch and crawl space, every scenario drops about $180K.</p>
 
   <hr class="divider">
 
-  <!-- Property disposition scenarios -->
-  <div class="section-label">Property disposition scenarios <span class="badge blue">Editable</span></div>
-  <div class="alert amber">Toggle Keep / Sell / Rent on each property to see the net worth and monthly cash flow impact. Every number below is a placeholder — confirm real figures with Erin before relying on this for a decision.</div>
-
-  <div class="card">
-    <div class="card-label">Bermuda Lane (Lake Lanier STR)</div>
-    <div class="tab-row">
-      <button class="tab" data-prop="bl" data-choice="keep" onclick="setPropChoice('bl','keep',this)">Keep</button>
-      <button class="tab active" data-prop="bl" data-choice="sell" onclick="setPropChoice('bl','sell',this)">Sell (decided 11/19/26)</button>
-    </div>
-    <div class="row"><span class="r-lbl">Current monthly net cash flow (while owned)</span><input class="edit-input small" type="number" id="in-blCF" value="-6000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Est. sale price</span><input class="edit-input small" type="number" id="in-blSalePrice" value="1750000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Mortgage payoff</span><input class="edit-input small" type="number" id="in-blMortgage" value="1107000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Selling costs (% of price)</span><input class="edit-input small" type="number" id="in-blSellPct" value="3" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Est. capital gains tax owed</span><input class="edit-input small" type="number" id="in-blCapGains" value="50000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Pre-sale repairs (riprap, dock rotation, moisture, inspection items)</span><input class="edit-input small" type="number" id="in-blRepairs" value="40000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Months of carry until close (list Feb/Mar, close Apr–Jun 2027)</span><input class="edit-input small" type="number" id="in-blCarryMonths" value="6" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Carry cost until close</span><span class="r-val neg" id="out-blCarryToClose">-$36,000</span></div>
-    <hr class="inline-divider">
-    <div class="row total"><span class="r-lbl">Net proceeds if sold</span><span class="r-val pos" id="out-blNet">$0</span></div>
-    <p class="note"><strong>Updated 11/20/26 from the Blue Haven Sale Plan (11/19):</strong> decision made to sell. Base case $1.75M (range $1.70–1.82M), list ~$1.849M furnished late Feb/Mar 2027 via the hybrid route (flat-fee MLS + 2–2.5% buyer-agent concession + own attorney, ~3% total), close Apr–Jun 2027. Net before taxes ~$593K per the plan; this model also subtracts the pre-sale repair reserve and the carry until close. Proceeds default to staying liquid (not earmarked for the build) until Jordan says otherwise. Mortgage payoff from Erin Dimond Realty LLC balance sheet (~$1,115K as of 7/24/26). Cap gains default $50K is a rough placeholder: ~$1.58M purchase (7/2023) + improvements vs. sale price, at 23.8% LTCG, plus STR depreciation recapture — CPA needs to size this, especially if a cost seg study was done. <strong>Cash flow confirmed at ~-$6,000/mo average (Jordan/Aaron, Sept 2026).</strong> Against the $10,732 required PITI (Chase: 7.375%, balance $1,112,224), the ~-$6K net confirms there IS ~$4.7-5.7K/mo of real STR income — it routes to a separate account that hasn't been traced into Huntington/Chase/MS/LLC books, which is why the LLC P&L showed almost no rental income. The income is real; only its account location is untraced. This matters for a future sale: that income needs documenting to unlock the furnished-STR premium (see the live-in sequence card below).</p>
-  </div>
-
-  <div class="card" style="margin-top:10px">
-    <div class="card-label">Current primary residence</div>
-    <div class="tab-row">
-      <button class="tab active" data-prop="ph" data-choice="keep" onclick="setPropChoice('ph','keep',this)">Keep as-is</button>
-      <button class="tab" data-prop="ph" data-choice="sell" onclick="setPropChoice('ph','sell',this)">Sell once you move</button>
-      <button class="tab" data-prop="ph" data-choice="rent" onclick="setPropChoice('ph','rent',this)">Rent once you move</button>
-    </div>
-    <div class="row"><span class="r-lbl">Est. sale price (if sold)</span><input class="edit-input small" type="number" id="in-phSalePrice" value="960000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Mortgage payoff</span><input class="edit-input small" type="number" id="in-phMortgage" value="415071" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Selling costs (% of price)</span><input class="edit-input small" type="number" id="in-phSellPct" value="7" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Est. monthly net rental cash flow (if rented)</span><input class="edit-input small" type="number" id="in-phRentCF" value="2000" oninput="recalcAll()"></div>
-    <hr class="inline-divider">
-    <div class="row total"><span class="r-lbl">Net proceeds if sold</span><span class="r-val pos" id="out-phNet">$0</span></div>
-    <p class="note">Sale price default $960K = middle of the researched $925K–$1M range; your balance sheet carries it at $952K. Mortgage payoff $415,071 from the 7/22/26 balance sheet detail. Cap gains: likely $0 — purchased $673.5K (4/2019), gain at these prices stays under the $500K married exclusion, but confirm basis with CPA. Rent-if-kept default +$2,000/mo per Erin (7/26): est. rent $6,000 − mortgage payment $4,000. (Zillow's rent estimate was ~$3,350 — Erin's $6K is her professional read; worth sanity-checking against actual Galena lease comps before relying on it.) Mahogany payoff now confirmed at $415,071 on the 9/11/26 balance sheet.</p>
-  </div>
-
-  <div class="card" style="margin-top:10px; border:1px solid rgba(96,165,250,0.35)">
-    <div class="card-label">Live-in sequence — Mahogany → Bermuda (strategic play)</div>
-    <div class="tab-row">
-      <button class="tab active" data-prop="seq" data-choice="off" onclick="setPropChoice('seq','off',this)">Off</button>
-      <button class="tab" data-prop="seq" data-choice="on" onclick="setPropChoice('seq','on',this)">On</button>
-    </div>
-    <div class="row"><span class="r-lbl">Bermuda light reno (hot tub, backyard, putting green, paint)</span><input class="edit-input small" type="number" id="in-seqReno" value="30000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Mahogany furnished rent (services its own mortgage)</span><input class="edit-input small" type="number" id="in-seqMahRent" value="6000" oninput="recalcAll()"></div>
-    <div class="row"><span class="r-lbl">Live-in period at Bermuda (months)</span><input class="edit-input small" type="number" id="in-seqMonths" value="12" oninput="recalcAll()"></div>
-    <hr class="inline-divider">
-    <div class="row"><span class="r-lbl">Net monthly effect during live-in period</span><span class="r-val" id="out-seqCF">$0 / mo</span></div>
-    <p class="note">The play: rent Mahogany furnished (~$6K/mo — proven, you had a taker in a day) so it cash-flows +$2K over its $4K mortgage; move into Bermuda for ~1 year; put ~$30K of light work in (hot tub, backyard, putting green, paint) to lift STR appeal; then re-launch Bermuda on Airbnb with real improvements AND a documented income history when you move to TN. Two wins: (1) it manufactures the STR earnings record that currently doesn't exist, which is exactly what unlocks the $1.85–2.0M+ furnished-sale premium if you ever sell; (2) it keeps Bermuda as a live keep-or-sell option instead of a forced sale. <strong>Capital-gains guardrail:</strong> the 12-month live-in keeps you inside the 2-of-5-year primary-residence exclusion window on Mahogany — but the exclusion clock starts when you move OUT. If Mahogany is later rented >3 years before selling, the $500K exclusion is lost. CPA should confirm timing. During live-in, this model counts +$2K/mo Mahogany net rent minus Bermuda's carrying cost, and treats the $30K reno as a one-time capital outlay (not monthly).</p>
-  </div>
-
-  <div class="card" style="margin-top:10px">
-    <div class="card-label">Rest of the rental portfolio — context (from Erin Dimond Realty LLC books, 7/24/26)</div>
-    <div class="row"><span class="r-lbl">Alden Ave — value / mortgage / equity</span><span class="r-val">$321K / $105K / <span style="color:var(--green)">$216K</span></span></div>
-    <div class="row"><span class="r-lbl">Hudson — value / mortgage / equity</span><span class="r-val">$423K / $232K / <span style="color:var(--green)">$191K</span></span></div>
-    <div class="row"><span class="r-lbl">Richards Circle — value / mortgage / equity</span><span class="r-val">$446K / $215K / <span style="color:var(--green)">$231K</span></span></div>
-    <hr class="inline-divider">
-    <div class="row"><span class="r-lbl">LLC net operating income, Jan 1–Jul 24 '26 (all 4 rentals incl. Bermuda)</span><span class="r-val neg">-$74,355 total (~-$10,600 / mo)</span></div>
-    <div class="row"><span class="r-lbl">Rental income booked in LLC, same period</span><span class="r-val warn">$2,574 total</span></div>
-    <p class="note" style="margin-top:8px">The LLC books show essentially no rental income across four properties for 7 months — STR/rent revenue is clearly landing outside this entity, so the -$10.6K/mo figure overstates the true portfolio burn. Also note P&L is accrual and interest-only on mortgages (principal + escrow are balance-sheet items), so true cash out the door is higher than the P&L expense line. Both distortions point the same direction: get one clean per-property cash flow number from Erin before treating any of these as keep/sell decisions. These three properties aren't toggled in this model — if you want Hudson (previously flagged for potential sale) added as a third toggle, say the word.</p>
-  </div>
-
-  <div class="metric-grid cols-2" style="margin-top:10px">
-    <div class="metric gold"><div class="lbl">Net worth if these choices are made</div><div class="val" id="out-propNW">$12.35M</div><div class="sub">used for the house-budget ceiling above</div></div>
-    <div class="metric gold"><div class="lbl">Monthly cash flow impact</div><div class="val" id="out-propCF">$0 / mo</div><div class="sub">flows into the budget scenarios below</div></div>
-  </div>
-
-  <hr class="divider">
-
-  <!-- Scenario toggle -->
-  <div class="section-label">Build scenario</div>
-  <div class="alert amber">Three cost cases for the ~5,400–5,500 SF, 2-story V2 plan. <strong>C is TJ's pre-meeting "under $2M" estimate</strong> (optimistic — he's the seller and connected to the GC, so treat as a best-case floor). B and A are mid and high/overrun cases retained for stress-testing. C is modeled on Erin's plan — funded by a securities-backed line (SBLOC, interest-only) rather than a traditional mortgage, which is why its monthly carry is lower and flexible.</div>
-  <div class="tab-row">
-    <button class="tab active" onclick="setScenario('C',this)">Scenario C — Realistic &nbsp;·&nbsp; ~$2.3M house + barndo</button>
-    <button class="tab" onclick="setScenario('B',this)">Scenario B — Mid &nbsp;·&nbsp; ~$2.7M house + barndo</button>
-    <button class="tab" onclick="setScenario('A',this)">Scenario A — High / Overrun &nbsp;·&nbsp; ~$3.2M house + barndo</button>
-  </div>
-
-  <!-- Financing — C (TJ estimate, SBLOC) -->
-  <div id="loan-c">
-    <div class="section-label">Financing — Scenario C (TJ estimate, SBLOC)</div>
-    <div class="metric-grid cols-4" style="margin-bottom:12px">
-      <div class="metric"><div class="lbl">Build cost</div><div class="val">~$2.0M</div><div class="sub">TJ pre-meeting est.</div></div>
-      <div class="metric"><div class="lbl">Land (already owned)</div><div class="val">$525K</div><div class="sub">on balance sheet</div></div>
-      <div class="metric"><div class="lbl">SBLOC draw</div><div class="val">$2.0M</div><div class="sub">within ~$2.5M capacity</div></div>
-      <div class="metric"><div class="lbl">All-in value</div><div class="val">~$2.53M</div><div class="sub">land + build</div></div>
-    </div>
-    <div class="card">
-      <div class="row"><span class="r-lbl">Financing method</span><span class="r-val">Securities-backed line (interest-only)</span></div>
-      <div class="row"><span class="r-lbl">SBLOC rate (floating, ~SOFR + spread)</span><span class="r-val">~7.0%</span></div>
-      <div class="row"><span class="r-lbl">Interest-only carry on $2.0M</span><span class="r-val warn">~$11,667 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property taxes (~0.55% TN eff. of $2.53M)</span><span class="r-val">$1,160 / mo</span></div>
-      <div class="row"><span class="r-lbl">Homeowners insurance</span><span class="r-val">$500 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly carry</span><span class="r-val gold">~$13,327 / mo</span></div>
-      <p class="note" style="margin-top:8px">SBLOC keeps the $8.9M portfolio invested and borrows against it — no principal amortization, pay down whenever. The upside: if the portfolio returns more than ~7%, you earn a positive spread on the borrowed $2M. The risk: a market drop shrinks your borrowing capacity at the worst time, and the $2M sits as a liability against the portfolio (reduces net worth 1:1 until paid down or the home appreciates). No forced monthly principal is the flexibility win; the discipline cost is that the debt doesn't self-amortize.</p>
-    </div>
-  </div>
-
-  <!-- Construction loan — A -->
-  <div id="loan-a" style="display:none">
-    <div class="section-label">Construction loan — Scenario A</div>
-    <div class="metric-grid cols-4" style="margin-bottom:12px">
-      <div class="metric"><div class="lbl">Build cost</div><div class="val">$3.15M</div></div>
-      <div class="metric"><div class="lbl">Down payment</div><div class="val">$700K</div><div class="sub">~22%</div></div>
-      <div class="metric"><div class="lbl">Loan amount</div><div class="val">$2.45M</div></div>
-      <div class="metric"><div class="lbl">LTV (completed)</div><div class="val">~79%</div><div class="sub">est. $3.1–3.5M value</div></div>
-    </div>
-    <div class="card">
-      <div class="row"><span class="r-lbl">Construction period</span><span class="r-val">18 months</span></div>
-      <div class="row"><span class="r-lbl">Construction rate (interest-only)</span><span class="r-val">8.0%</span></div>
-      <div class="row"><span class="r-lbl">Avg monthly interest during build</span><span class="r-val warn">~$8,990 / mo</span></div>
-      <div class="row"><span class="r-lbl">Total construction interest</span><span class="r-val warn">~$161,800</span></div>
-      <hr class="inline-divider">
-      <div class="row"><span class="r-lbl">Permanent mortgage (7.25%, 30yr P&I)</span><span class="r-val">$16,720 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property taxes (~1% of $3.2M)</span><span class="r-val">$2,667 / mo</span></div>
-      <div class="row"><span class="r-lbl">Homeowners insurance</span><span class="r-val">$500 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly PITI</span><span class="r-val gold">$19,887 / mo</span></div>
-    </div>
-  </div>
-
-  <!-- Construction loan — B -->
-  <div id="loan-b" style="display:none">
-    <div class="section-label">Construction loan — Scenario B</div>
-    <div class="metric-grid cols-4" style="margin-bottom:12px">
-      <div class="metric"><div class="lbl">Build cost</div><div class="val">$2.45M</div></div>
-      <div class="metric"><div class="lbl">Down payment</div><div class="val">$600K</div><div class="sub">~25%</div></div>
-      <div class="metric"><div class="lbl">Loan amount</div><div class="val">$1.85M</div></div>
-      <div class="metric"><div class="lbl">LTV (completed)</div><div class="val">~77%</div><div class="sub">est. $2.4–2.7M value</div></div>
-    </div>
-    <div class="card">
-      <div class="row"><span class="r-lbl">Construction period</span><span class="r-val">18 months</span></div>
-      <div class="row"><span class="r-lbl">Construction rate (interest-only)</span><span class="r-val">8.0%</span></div>
-      <div class="row"><span class="r-lbl">Avg monthly interest during build</span><span class="r-val warn">~$6,770 / mo</span></div>
-      <div class="row"><span class="r-lbl">Total construction interest</span><span class="r-val warn">~$121,800</span></div>
-      <hr class="inline-divider">
-      <div class="row"><span class="r-lbl">Permanent mortgage (7.25%, 30yr P&I)</span><span class="r-val">$12,598 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property taxes (~1% of $2.6M)</span><span class="r-val">$2,167 / mo</span></div>
-      <div class="row"><span class="r-lbl">Homeowners insurance</span><span class="r-val">$417 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly PITI</span><span class="r-val gold">$15,182 / mo</span></div>
-    </div>
-  </div>
-
-  <hr class="divider">
-
-  <!-- Other income + return rate -->
-  <div class="section-label">Other monthly income &amp; portfolio return assumption <span class="badge blue">Editable</span></div>
-  <div class="card" style="margin-bottom:16px">
-    <div class="row"><span class="r-lbl">Other monthly income (rental, misc.)</span><input class="edit-input small" type="number" id="in-otherIncome" value="2500" oninput="recalcAll()"></div>
-  </div>
+  <div class="section-label">Portfolio return assumption</div>
   <div class="alert amber">
-    <strong>Important context:</strong> some accounts have run 18–20% blended returns, but that includes active Forex trading and Bitcoin appreciation — not a reliable passive baseline. This model defaults to <strong>10% normalized</strong> against your invested-assets total above. Adjust the slider to stress-test.
+    <strong>Important context:</strong> the blended return in Erin's notes ran 18–20%, but that included active Forex and Bitcoin appreciation, neither a reliable passive baseline. This model uses <strong>10% normalized</strong> as the base. Adjust the slider to stress-test.
   </div>
   <div class="slider-block">
-    <div class="slider-header">
-      <span class="s-lbl">Annual portfolio return rate</span>
-      <span class="s-val" id="rateDisplay">10%</span>
-    </div>
-    <div class="slider-subrow">
-      <span>8% — conservative/bonds-heavy</span>
-      <span>10% — normalized (model base)</span>
-      <span>15% — strong equities</span>
-      <span>20% — current blended</span>
-    </div>
-    <input type="range" min="8" max="20" step="1" value="10" id="rateSlider" oninput="recalcAll()">
+    <div class="slider-header"><span class="s-lbl">Annual portfolio return rate</span><span class="s-val" id="rateDisplay">10%</span></div>
+    <div class="slider-subrow"><span>8% — conservative</span><span>10% — normalized (base)</span><span>15% — strong equities</span><span>20% — prior blended</span></div>
+    <input type="range" min="8" max="20" step="1" value="10" id="rateSlider" oninput="updateRate(this.value)">
   </div>
 
-  <!-- Budget scenarios -->
-  <div id="cf-c">
-    <div class="section-label">Monthly budget scenario — Scenario C (TJ estimate)</div>
-    <div class="card">
-      <div class="phase-header">While the seller-financed note is active <span class="phase-tag" id="c1-termLabel">months 1–36</span></div>
-      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="c1-inv">+$74,186 / mo</span></div>
-      <div class="row"><span class="r-lbl">Seller-financed note (modeled)</span><span class="r-val pos" id="c1-sf">+$39,600 / mo</span></div>
-      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="c1-other">+$2,500 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="c1-prop">$0 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="c1-incTotal">+$116,286 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="row"><span class="r-lbl">Current monthly expenses (from table above)</span><span class="r-val neg" id="c1-curExp">-$46,179 / mo</span></div>
-      <div class="row"><span class="r-lbl">Scenario C estate carry (SBLOC), once built</span><span class="r-val neg">-$13,327 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="c1-expTotal">-$59,506 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="surplus-display"><span class="s-num" id="c1-sur">+$56,780</span><span class="s-label">/ mo surplus</span></div>
-    </div>
-    <div class="card">
-      <div class="phase-header">After the note ends <span class="phase-tag">steady state</span></div>
-      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="c2-inv">+$74,186 / mo</span></div>
-      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="c2-other">+$2,500 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="c2-prop">$0 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="c2-incTotal">+$76,686 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="c2-expTotal">-$59,506 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="surplus-display"><span class="s-num" id="c2-sur">+$17,180</span><span class="s-label">/ mo surplus</span></div>
-    </div>
-  </div>
-
-  <div id="cf-a" style="display:none">
-    <div class="section-label">Monthly budget scenario — Scenario A build</div>
-    <div class="card">
-      <div class="phase-header">While the seller-financed note is active <span class="phase-tag" id="a1-termLabel">months 1–36</span></div>
-      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="a1-inv">+$74,186 / mo</span></div>
-      <div class="row"><span class="r-lbl">Seller-financed note (modeled)</span><span class="r-val pos" id="a1-sf">+$39,600 / mo</span></div>
-      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="a1-other">+$2,500 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="a1-prop">$0 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="a1-incTotal">+$116,286 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="row"><span class="r-lbl">Current monthly expenses (from table above)</span><span class="r-val neg" id="a1-curExp">-$23,186 / mo</span></div>
-      <div class="row"><span class="r-lbl">Scenario A estate PITI, once built</span><span class="r-val neg">-$19,887 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="a1-expTotal">-$43,073 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="surplus-display"><span class="s-num" id="a1-sur">+$73,213</span><span class="s-label">/ mo surplus</span></div>
-    </div>
-    <div class="card">
-      <div class="phase-header">After the note ends <span class="phase-tag">steady state</span></div>
-      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="a2-inv">+$74,186 / mo</span></div>
-      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="a2-other">+$2,500 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="a2-prop">$0 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="a2-incTotal">+$76,686 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="a2-expTotal">-$43,073 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="surplus-display"><span class="s-num" id="a2-sur">+$33,613</span><span class="s-label">/ mo surplus</span></div>
-    </div>
-  </div>
-
-  <div id="cf-b" style="display:none">
-    <div class="section-label">Monthly budget scenario — Scenario B build</div>
-    <div class="card">
-      <div class="phase-header">While the seller-financed note is active <span class="phase-tag" id="b1-termLabel">months 1–36</span></div>
-      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="b1-inv">+$74,186 / mo</span></div>
-      <div class="row"><span class="r-lbl">Seller-financed note (modeled)</span><span class="r-val pos" id="b1-sf">+$39,600 / mo</span></div>
-      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="b1-other">+$2,500 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="b1-prop">$0 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="b1-incTotal">+$116,286 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="row"><span class="r-lbl">Current monthly expenses (from table above)</span><span class="r-val neg" id="b1-curExp">-$23,186 / mo</span></div>
-      <div class="row"><span class="r-lbl">Scenario B estate PITI, once built</span><span class="r-val neg">-$15,182 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="b1-expTotal">-$38,368 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="surplus-display"><span class="s-num" id="b1-sur">+$77,918</span><span class="s-label">/ mo surplus</span></div>
-    </div>
-    <div class="card">
-      <div class="phase-header">After the note ends <span class="phase-tag">steady state</span></div>
-      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos" id="b2-inv">+$74,186 / mo</span></div>
-      <div class="row"><span class="r-lbl">Other income</span><span class="r-val pos" id="b2-other">+$2,500 / mo</span></div>
-      <div class="row"><span class="r-lbl">Property disposition net effect</span><span class="r-val" id="b2-prop">$0 / mo</span></div>
-      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos" id="b2-incTotal">+$76,686 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg" id="b2-expTotal">-$38,368 / mo</span></div>
-      <hr class="inline-divider">
-      <div class="surplus-display"><span class="s-num" id="b2-sur">+$38,318</span><span class="s-label">/ mo surplus</span></div>
-    </div>
-  </div>
+  <div id="cf"></div>
 
   <hr class="divider">
 
-  <!-- 10-year projection -->
   <div class="section-label">10-year net worth projection</div>
-  <div class="alert green" id="projAlert">
-    <strong>Bottom line:</strong> at the selected return rate and scenario, this is the trajectory if the surplus above reinvests and the note collects at your conservative assumption.
-  </div>
-
+  <div class="alert green" id="bottom-line"></div>
   <div class="metric-grid cols-3" style="margin-bottom:16px">
-    <div class="metric"><div class="lbl">Starting net worth (from snapshot above)</div><div class="val" id="nw-yr0">~$12.3M</div></div>
-    <div class="metric gold"><div class="lbl">Net worth at year 5</div><div class="val" id="nw-yr5">~$18.2M</div></div>
-    <div class="metric gold"><div class="lbl">Net worth at year 10</div><div class="val" id="nw-yr10">~$23.8M</div></div>
+    <div class="metric"><div class="lbl">Starting net worth (post all events)</div><div class="val" id="nw-yr0"></div><div class="sub" id="nw-sub"></div></div>
+    <div class="metric gold"><div class="lbl">Net worth at year 5</div><div class="val" id="nw-yr5"></div></div>
+    <div class="metric gold"><div class="lbl">Net worth at year 10</div><div class="val" id="nw-yr10"></div></div>
+  </div>
+  <div class="chart-container"><canvas id="nwChart"></canvas></div>
+  <p class="note">Portfolio at the selected return, monthly surplus reinvested at 50%, home appreciating 4%/yr, mortgage amortizing normally. Deferred items ($380K) are drawn from the portfolio over years 1 to 3. Tax drag on returns not modeled.</p>
+
+  <hr class="divider">
+
+  <div class="section-label">Open items that move these numbers</div>
+  <div class="alert gold"><strong>1. TJ's two answers.</strong> Does his $/SF include garage, porch and crawl space? What is his barndo $/SF? Together these swing phase 1 by $150K to $300K.</div>
+  <div class="alert gold"><strong>2. Geotech probes before contract.</strong> Rock is modeled at $170K inside a $90K to $305K range. Probes at the house, pool, barndo and safe room spots narrow it.</div>
+  <div class="alert gold"><strong>3. Refresh the income side.</strong> Replace the March seller-financing and portfolio lines with the actual post-sale position before taking any scenario to a lender.</div>
+
+  
+
   </div>
 
-  <div class="chart-container"><canvas id="nwChart"></canvas></div>
-  <p class="note">Portfolio at the selected return rate, monthly surplus reinvested at 50%, estate home appreciating 4%/yr, mortgage amortizing normally once built. Seller-financed note counted only for its term at your conservative collection rate. Tax drag on returns not modeled — work with your CPA on taxable vs. tax-deferred allocation.</p>
+  <div class="panel cl" id="panel-cl">
+
+
+
+<div class="sec-label">Phase 1 at a glance</div>
+<div class="mg c4" id="cl-top-metrics"></div>
+
+<div class="card" style="margin-top:10px">
+  <div class="card-head">Against Erin's $2.5M ceiling</div>
+  <div class="ceil-bar"><div class="ceil-fill" id="cl-ceil-fill"></div><div class="ceil-mark" id="cl-ceil-mark"></div></div>
+  <div class="row"><span class="rl" id="cl-ceil-text"></span><span class="rv" id="cl-ceil-val"></span></div>
+  <p class="note">The white tick is $2.5M. Pushing the pool to year two takes $140K plus its fee and contingency (about $170K) off phase 1. Rock is the biggest unknown: $90K to $305K depending on what the geotech probes find.</p>
+</div>
+
+<hr class="div">
+
+<div class="sec-label">Phase 1 cost stack</div>
+<div class="card">
+  <div class="card-head" id="cl-stack-head"></div>
+  <div id="cl-stack"></div>
+</div>
+<p class="note">House number is TJ's $/SF on 4,250 SF conditioned. Everything else is 2026 Middle Tennessee pricing from the Nov 20 budget research, not bids. Land ($525K) is already paid and sits outside these totals. Furniture, rugs, art and gym equipment are a separate bucket. Open question for TJ: does his $/SF include the garage, porch and crawl space? If yes, the garage line comes out and phase 1 drops about $180K.</p>
+
+<hr class="div">
+
+<div class="sec-label">Loan overview</div>
+<div class="mg c4" id="cl-overview-metrics"></div>
+
+<hr class="div">
+
+<div class="sec-label">Draw schedule — 6 draws over 18 months</div>
+<div class="alert gold">
+  <strong>How construction draws work:</strong> The lender releases funds in stages tied to completed milestones, each verified by a bank inspector. You pay interest only on the amount drawn, so early months are cheap and cost ramps as the build progresses.
+</div>
+<div class="draws-row" id="cl-draws-row"></div>
+
+<hr class="div">
+
+<div class="sec-label">Month-by-month payment schedule</div>
+<div class="sl-block">
+  <div class="sl-head"><span class="sl-lbl">Construction loan rate</span><span class="sl-val" id="cl-rate-display">8.0%</span></div>
+  <input type="range" min="6" max="10" step="0.25" value="8" id="cl-rateSlider" oninput="clUpdateRate(this.value)">
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--hint);margin-top:6px"><span>6% — favorable</span><span>7%</span><span>8% — current est.</span><span>9%</span><span>10% — stress test</span></div>
+</div>
+<div class="tbl-wrap">
+  <table id="cl-draw-table">
+    <thead><tr><th style="text-align:left">Month</th><th>Phase</th><th>Draw</th><th>Outstanding balance</th><th>Monthly interest</th><th>Cumulative interest</th></tr></thead>
+    <tbody id="cl-draw-tbody"></tbody>
+  </table>
+</div>
+
+<hr class="div">
+
+<div class="sec-label">Balance &amp; interest ramp</div>
+<div class="chart-wrap"><canvas id="cl-buildChart"></canvas></div>
+<p class="note">Grey bars = outstanding loan balance by month. Gold line = cumulative interest paid.</p>
+
+<hr class="div">
+
+<div class="sec-label">At completion — permanent mortgage conversion</div>
+<div class="perm-card">
+  <div class="perm-headline" id="cl-perm-piti"></div>
+  <div class="perm-sub">Total monthly PITI after construction-to-perm conversion</div>
+  <div class="mg c3">
+    <div class="m gold"><div class="ml">Permanent loan amount</div><div class="mv" id="cl-perm-loan"></div></div>
+    <div class="m"><div class="ml">Rate (30yr fixed est.)</div><div class="mv">7.25%</div></div>
+    <div class="m"><div class="ml">P&amp;I payment</div><div class="mv" id="cl-perm-pi"></div></div>
+  </div>
+  <div style="margin-top:12px" class="mg c3">
+    <div class="m"><div class="ml">Property taxes (est. 1% of value)</div><div class="mv" id="cl-perm-tax"></div></div>
+    <div class="m"><div class="ml">Homeowners insurance</div><div class="mv" id="cl-perm-ins"></div></div>
+    <div class="m green"><div class="ml">Year 1 amortization</div><div class="mv" id="cl-perm-prin"></div><div class="ms">principal paid year 1</div></div>
+  </div>
+</div>
+
+<hr class="div">
+
+<div class="sec-label">Total project cost — all-in</div>
+<div class="waterfall" id="cl-waterfall"></div>
+
+<hr class="div">
+
+<div class="sec-label">Monthly cash position during construction</div>
+<div class="alert amber">
+  <strong>Income side is still the March 2026 assumption</strong> (IFCA seller financing plus $8.25M at 10%). The build side is current. Refresh the income lines once the post-sale portfolio settles.
+</div>
+<div class="card">
+  <div class="card-head">Monthly cash flow during construction (months 1–18)</div>
+  <div class="row"><span class="rl">Investment returns ($8.25M @ 10%)</span><span class="rv g">+$68,750 / mo</span></div>
+  <div class="row"><span class="rl">Seller financing (net of tax)</span><span class="rv g">+$63,500 / mo</span></div>
+  <div class="row"><span class="rl">Rental income</span><span class="rv g">+$2,500 / mo</span></div>
+  <div class="row tot"><span class="rl">Total monthly income</span><span class="rv g">+$134,750 / mo</span></div>
+  <div class="idiv"></div>
+  <div class="row"><span class="rl">Temporary housing / rent during build (est.)</span><span class="rv r">-$4,500 / mo</span></div>
+  <div class="row"><span class="rl">Living expenses</span><span class="rv r">-$22,000 / mo</span></div>
+  <div class="row"><span class="rl">Construction interest — month 1 (first draw only)</span><span class="rv a" id="cl-int-mo1"></span></div>
+  <div class="row"><span class="rl">Construction interest — month 18 (fully drawn)</span><span class="rv a" id="cl-int-mo18"></span></div>
+  <div class="idiv"></div>
+  <div class="row tot"><span class="rl">Surplus (month 1 of construction)</span><span class="rv g" id="cl-surplus-mo1"></span></div>
+  <div class="row tot"><span class="rl">Surplus (month 18 of construction)</span><span class="rv g" id="cl-surplus-mo18"></span></div>
+</div>
+
+<hr class="div">
+
+<div class="sec-label">Post-completion — first 5 years of permanent mortgage</div>
+<div class="tbl-wrap">
+  <table id="cl-amort-table">
+    <thead><tr><th style="text-align:left">Year</th><th>Opening balance</th><th>Annual P&amp;I paid</th><th>Principal paid</th><th>Interest paid</th><th>Closing balance</th><th>Home equity (est.)</th></tr></thead>
+    <tbody id="cl-amort-tbody"></tbody>
+  </table>
+</div>
+<p class="note" id="cl-equity-note"></p>
+
+
+
+  </div>
 
   <div class="footer">
-    Dugger Estate Financial Model · Updated 11/20/26 · Editable working model for personal planning purposes only. All projections are estimates based on the inputs entered above. Consult a licensed CPA and financial advisor before making decisions based on this model. Investment return and note-collection assumptions are not guaranteed.
+    Dugger Estate Build &amp; Financial Model · Updated November 21, 2026 (originals March 2026) · For personal planning purposes only. House $/SF from TJ Elsten; all other build lines are planning estimates, not bids. Income side still reflects March 2026 assumptions. Tax figures are illustrative. Consult a licensed CPA, financial advisor, mortgage broker and construction lender before making decisions based on this model.
   </div>
 
 </div>
 
 <script>
-let scenario = 'C';
-let chart = null;
-let blChoice = 'sell';
-let phChoice = 'keep';
-let seqChoice = 'off';
-
-function setPropChoice(prop, choice, btn) {
-  if (prop === 'bl') blChoice = choice;
-  else if (prop === 'ph') phChoice = choice;
-  else if (prop === 'seq') seqChoice = choice;
-  document.querySelectorAll('.tab[data-prop="' + prop + '"]').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  recalcAll();
+if (typeof Chart === "undefined") { window.Chart = function(){ return { destroy(){} }; }; }
+function setView(v, btn){
+  document.querySelectorAll('.view').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.getElementById('panel-' + v).classList.add('on');
+  if (v === 'cl') clRender(); else if (v === 'fin') render(); else renderGlance();
 }
-
-let expenses = [
-  { label: 'Personal expenses \u2014 actual avg (Jan\u2013Apr \'26)', amount: 36179 },
-  { label: 'Parent support \u2014 both moms (childcare/nanny help)', amount: 10000 },
-  { label: 'Housing / mortgage (only if not already counted above)', amount: 0 }
+const HOUSE_SF = 4250, CEILING = 2500000, LAND = 525000, DOWN_PCT = 0.25, PERM_RATE = 7.25, CONST_RATE = 8.0;
+const PSFS = [225, 250, 275, 300];
+const BASE = [
+  ['Garage, utility room, rear porch', 150000],
+  ['Barndo phase 1: shell, slab, gym, one bath', 400000],
+  ['Pool with wall and equipment', 140000],
+  ['Rock, grading, retaining walls', 170000],
+  ['Safe room, generator, propane, solar + batteries, well', 160000],
+  ['Utilities, gravel driveway, fencing, landscaping', 110000],
 ];
+const FEE_PCT = 0.08, CONT_PCT = 0.12, SOFT = 180000, DEFERRED = 380000;
+const DRAW_PCT = {1:12, 4:20, 7:18, 10:18, 14:22, 18:10};
 
-// Updated 11/20/26: house program cut to ~4,300 SF (theater, master study, garage suite out).
-// Scenarios are now HOUSE + BARNDO combined. House at 4,300 SF x rate x 1.08 markup; barndo placeholder until TJ prices it.
-const BUILD = {
-  A: { build: 3160000, down: 700000, loan: 2460000, piti: 16400, homeVal: 3200000 },   // house $400/SF ($1.86M) + barndo $1.3M
-  B: { build: 2725000, down: 600000, loan: 2125000, piti: 14160, homeVal: 2800000 },   // house $350/SF ($1.63M) + barndo $1.1M
-  C: { build: 2293000, down: 0, loan: 2293000, piti: 15280, homeVal: 2500000 }         // house $300/SF ($1.39M) + barndo $0.9M
-};
-
-function fmtMo(n) {
-  const abs = Math.abs(Math.round(n));
-  const sign = n < 0 ? '-' : '+';
-  return sign + '$' + abs.toLocaleString();
+function scen(psf){
+  const house = HOUSE_SF * psf;
+  const others = BASE.reduce((a,b)=>a+b[1],0);
+  const fee = Math.round(others * FEE_PCT);
+  const sub = house + others + fee;
+  const cont = Math.round(sub * CONT_PCT);
+  const total = sub + cont + SOFT;
+  const down = Math.round(total * DOWN_PCT / 1000) * 1000;
+  const loan = total - down;
+  const homeVal = Math.round((total + LAND) / 10000) * 10000;
+  const tax = Math.round(homeVal * 0.01 / 12), ins = Math.round(homeVal * 0.0019 / 12);
+  const pi = pmt(loan, PERM_RATE, 360);
+  const piti = Math.round(pi + tax + ins);
+  // construction interest
+  let bal = 0, cum = 0;
+  for (let m = 1; m <= 18; m++){ bal += loan * (DRAW_PCT[m] || 0) / 100; cum += bal * CONST_RATE / 100 / 12; }
+  const maint = Math.round(homeVal * 0.01 / 12);
+  const expenses = piti + 22000 + maint + 1500;
+  return { psf, house, others, fee, sub, cont, total, down, loan, homeVal, tax, ins, pi, piti, constInt: Math.round(cum), maint, expenses, gap: total - CEILING };
 }
-function fmtDollar(n) {
-  const abs = Math.abs(Math.round(n));
-  return (n < 0 ? '-$' : '$') + abs.toLocaleString();
-}
-function fmtM(n) {
-  return '~$' + (n / 1000000).toFixed(2) + 'M';
-}
+function pmt(p, r, m){ const i = r/100/12; return p*i*Math.pow(1+i,m)/(Math.pow(1+i,m)-1); }
+function fM(n){ return '$' + (n/1000000).toFixed(2).replace(/\.?0+$/,'') + 'M'; }
+function fK(n){ return '$' + Math.round(n).toLocaleString(); }
+function fMo(n){ return (n < 0 ? '-' : '+') + '$' + Math.abs(Math.round(n)).toLocaleString(); }
 
-function renderExpenses() {
-  const wrap = document.getElementById('expenseRows');
-  wrap.innerHTML = '';
-  expenses.forEach((e, i) => {
-    const row = document.createElement('div');
-    row.className = 'exp-row';
-    row.innerHTML =
-      '<input type="text" value="' + e.label.replace(/"/g, '&quot;') + '" onchange="expenses[' + i + '].label=this.value">' +
-      '<input type="number" value="' + e.amount + '" oninput="expenses[' + i + '].amount=parseFloat(this.value)||0; recalcAll()">' +
-      '<button class="exp-remove" onclick="removeExpense(' + i + ')">✕</button>';
-    wrap.appendChild(row);
-  });
-}
-function addExpense() {
-  expenses.push({ label: 'New expense', amount: 0 });
-  renderExpenses();
-  recalcAll();
-}
-function removeExpense(i) {
-  expenses.splice(i, 1);
-  renderExpenses();
-  recalcAll();
-}
+let psf = 250, rate = 10, chart = null;
 
-function setScenario(s, btn) {
-  scenario = s;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  ['loan-a', 'loan-b', 'loan-c'].forEach(id => document.getElementById(id).style.display = 'none');
-  document.getElementById('loan-' + s.toLowerCase()).style.display = 'block';
-  document.getElementById('cf-a').style.display = s === 'A' ? 'block' : 'none';
-  document.getElementById('cf-b').style.display = s === 'B' ? 'block' : 'none';
-  document.getElementById('cf-c').style.display = s === 'C' ? 'block' : 'none';
-  recalcAll();
-}
+function setPsf(p){ psf = p; render(); clRender(); renderGlance(); }
+function updateRate(r){ rate = parseInt(r); document.getElementById('rateDisplay').textContent = rate + '%'; render(); }
 
-function recalcAll() {
-  // --- Net worth ---
-  const bank = parseFloat(document.getElementById('in-bank').value) || 0;
-  const invested = parseFloat(document.getElementById('in-invested').value) || 0;
-  const realestate = parseFloat(document.getElementById('in-realestate').value) || 0;
-  const other = parseFloat(document.getElementById('in-other').value) || 0;
-  const liabilities = parseFloat(document.getElementById('in-liabilities').value) || 0;
-  const liquidity = parseFloat(document.getElementById('in-liquidity').value) || 0;
+function render(){
+  const s = scen(psf);
+  document.getElementById('tabs').innerHTML = PSFS.map(p => { const x = scen(p); return `<button class="tab${p===psf?' active':''}" onclick="setPsf(${p})">$${p} / SF<small>phase 1 ${fM(x.total)}</small></button>`; }).join('');
 
-  const totalAssets = bank + invested + realestate + other;
-  const netWorthRaw = totalAssets - liabilities;
+  document.getElementById('loan-metrics').innerHTML = `
+    <div class="metric"><div class="lbl">Phase 1 build cost</div><div class="val">${fM(s.total)}</div><div class="sub">house ${fM(s.house)} at $${psf}/SF</div></div>
+    <div class="metric"><div class="lbl">Down payment</div><div class="val">${fK(s.down)}</div><div class="sub">${Math.round(DOWN_PCT*100)}%</div></div>
+    <div class="metric gold"><div class="lbl">Loan amount</div><div class="val">${fM(s.loan)}</div><div class="sub">construction-to-perm</div></div>
+    <div class="metric ${s.gap>0?'red':'green'}"><div class="lbl">vs. $2.5M ceiling</div><div class="val">${s.gap>0?'+':'-'}${fK(Math.abs(s.gap))}</div><div class="sub">${s.gap>0?'over':'under'}</div></div>`;
 
-  // BH Capital write-down (portal balance is inside 'invested')
-  const bhPortal = parseFloat(document.getElementById('in-bhPortal').value) || 0;
-  const bhCarryPct = parseFloat(document.getElementById('in-bhCarryPct').value) || 0;
-  const bhWritedown = bhPortal * (1 - bhCarryPct / 100);
-  const bhClawback = parseFloat(document.getElementById('in-bhClawback').value) || 0;
-  const bhClawbackOn = (parseFloat(document.getElementById('in-bhClawbackOn').value) || 0) >= 1;
-  const netWorth = netWorthRaw - bhWritedown - (bhClawbackOn ? bhClawback : 0);
-  document.getElementById('out-bhWritedown').textContent = '-' + fmtM(bhWritedown);
-  document.getElementById('out-nwAdj').textContent = fmtM(netWorth);
+  let lc = `<div class="card-label">Phase 1 cost stack at $${psf}/SF</div>`;
+  lc += `<div class="row"><span class="r-lbl">Main house, 4,250 SF × $${psf}</span><span class="r-val gold">${fK(s.house)}</span></div>`;
+  BASE.forEach(b => lc += `<div class="row"><span class="r-lbl">${b[0]}</span><span class="r-val">${fK(b[1])}</span></div>`);
+  lc += `<div class="row"><span class="r-lbl">TJ + Trevor fee, 8% on everything but the house</span><span class="r-val">${fK(s.fee)}</span></div>`;
+  lc += `<div class="row"><span class="r-lbl">Contingency, 12%</span><span class="r-val">${fK(s.cont)}</span></div>`;
+  lc += `<div class="row"><span class="r-lbl">Permits, engineering, insurance, interest reserve</span><span class="r-val">${fK(SOFT)}</span></div>`;
+  lc += `<div class="row total"><span class="r-lbl">Phase 1 total</span><span class="r-val gold">${fK(s.total)}</span></div>`;
+  lc += `<hr class="inline-divider">`;
+  lc += `<div class="row"><span class="r-lbl">Construction period</span><span class="r-val">18 months</span></div>`;
+  lc += `<div class="row"><span class="r-lbl">Construction rate (interest-only)</span><span class="r-val">${CONST_RATE.toFixed(1)}%</span></div>`;
+  lc += `<div class="row"><span class="r-lbl">Avg monthly interest during build</span><span class="r-val warn">~${fK(s.constInt/18)} / mo</span></div>`;
+  lc += `<div class="row"><span class="r-lbl">Total construction interest</span><span class="r-val warn">~${fK(s.constInt)}</span></div>`;
+  lc += `<hr class="inline-divider">`;
+  lc += `<div class="row"><span class="r-lbl">Permanent mortgage (${PERM_RATE}%, 30yr P&amp;I)</span><span class="r-val">${fK(s.pi)} / mo</span></div>`;
+  lc += `<div class="row"><span class="r-lbl">Property taxes (~1% of ${fM(s.homeVal)})</span><span class="r-val">${fK(s.tax)} / mo</span></div>`;
+  lc += `<div class="row"><span class="r-lbl">Homeowners insurance</span><span class="r-val">${fK(s.ins)} / mo</span></div>`;
+  lc += `<div class="row total"><span class="r-lbl">Total monthly PITI</span><span class="r-val gold">${fK(s.piti)} / mo</span></div>`;
+  document.getElementById('loan-card').innerHTML = lc;
 
-  document.getElementById('out-assets').textContent = fmtM(totalAssets);
-  document.getElementById('out-nw').textContent = fmtM(netWorthRaw) + ' (before BH write-down)';
+  // comparison table
+  const all = PSFS.map(scen);
+  const c = (f, cls) => all.map(x => `<td class="${x.psf===psf?'on':''} ${cls?cls(x):''}">${f(x)}</td>`).join('');
+  document.getElementById('cmp').innerHTML = `
+    <thead><tr><th>Line</th>${all.map(x=>`<th>$${x.psf}/SF</th>`).join('')}</tr></thead>
+    <tbody>
+    <tr><td>Main house, 4,250 SF</td>${c(x=>fK(x.house))}</tr>
+    <tr><td>Garage, barndo shell, pool, site, systems, utilities</td>${c(x=>fK(x.others))}</tr>
+    <tr><td>Fee 8% (non-house)</td>${c(x=>fK(x.fee))}</tr>
+    <tr><td>Contingency 12%</td>${c(x=>fK(x.cont))}</tr>
+    <tr><td>Soft costs</td>${c(x=>fK(SOFT))}</tr>
+    <tr class="tot"><td>Phase 1 total</td>${c(x=>fK(x.total))}</tr>
+    <tr><td>vs. $2.5M ceiling</td>${c(x=>(x.gap>0?'+':'-')+fK(Math.abs(x.gap)), x=>x.gap>0?'bad':'ok')}</tr>
+    <tr><td>Deferred, cash as you go</td>${c(x=>fK(DEFERRED))}</tr>
+    <tr><td>Down payment (25%)</td>${c(x=>fK(x.down))}</tr>
+    <tr><td>Construction loan</td>${c(x=>fK(x.loan))}</tr>
+    <tr><td>Construction interest, 18 mo at 8%</td>${c(x=>fK(x.constInt))}</tr>
+    <tr class="tot"><td>Permanent PITI</td>${c(x=>fK(x.piti)+' / mo')}</tr>
+    </tbody>`;
 
-  // --- Property disposition scenarios ---
-  const blCF = parseFloat(document.getElementById('in-blCF').value) || 0;
-  const blSalePrice = parseFloat(document.getElementById('in-blSalePrice').value) || 0;
-  const blMortgage = parseFloat(document.getElementById('in-blMortgage').value) || 0;
-  const blSellPct = parseFloat(document.getElementById('in-blSellPct').value) || 0;
-  const blCapGains = parseFloat(document.getElementById('in-blCapGains').value) || 0;
-  const blRepairs = parseFloat(document.getElementById('in-blRepairs').value) || 0;
-  const blCarryMonths = parseFloat(document.getElementById('in-blCarryMonths').value) || 0;
-  const blCarryToClose = blCF * blCarryMonths;  // blCF is negative
-  document.getElementById('out-blCarryToClose').textContent = fmtMo(blCarryToClose);
-  const blNet = blSalePrice - blMortgage - (blSalePrice * blSellPct / 100) - blCapGains - blRepairs + blCarryToClose;
-  document.getElementById('out-blNet').textContent = fmtDollar(blNet);
+  // cash flow
+  const portfolio = 8250000;
+  const monthly = Math.round(portfolio * rate / 100 / 12);
+  const t1 = monthly + 63500 + 2500, t2 = monthly + 2500;
+  const s1 = t1 - s.expenses, s2 = t2 - s.expenses;
+  document.getElementById('cf').innerHTML = `
+    <div class="section-label">Monthly cash flow at $${psf}/SF</div>
+    <div class="card">
+      <div class="phase-header">Phase 1 — months 1–24 <span class="phase-tag">seller financing active · during build + first year in home</span></div>
+      <div class="row"><span class="r-lbl">Investment returns ($8.25M portfolio at ${rate}%)</span><span class="r-val pos">+${fK(monthly)} / mo</span></div>
+      <div class="row"><span class="r-lbl">Seller financing net of tax</span><span class="r-val pos">+$63,500 / mo</span></div>
+      <div class="row"><span class="r-lbl">Rental income</span><span class="r-val pos">+$2,500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos">+${fK(t1)} / mo</span></div>
+      <hr class="inline-divider">
+      <div class="row"><span class="r-lbl">Mortgage PITI</span><span class="r-val neg">-${fK(s.piti)} / mo</span></div>
+      <div class="row"><span class="r-lbl">Living expenses (food, travel, kids, health, cars)</span><span class="r-val neg">-$22,000 / mo</span></div>
+      <div class="row"><span class="r-lbl">Home maintenance (~1% of value / yr)</span><span class="r-val neg">-${fK(s.maint)} / mo</span></div>
+      <div class="row"><span class="r-lbl">Parent support (reduced, on-site)</span><span class="r-val neg">-$1,500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg">-${fK(s.expenses)} / mo</span></div>
+      <hr class="inline-divider">
+      <div class="surplus-display"><span class="s-num" style="color:${s1>=0?'var(--green)':'var(--red)'}">${fMo(s1)}</span><span class="s-label">/ mo surplus — Phase 1</span></div>
+    </div>
+    <div class="card">
+      <div class="phase-header">Phase 2 — month 25+ <span class="phase-tag">seller financing ends · steady state</span></div>
+      <div class="row"><span class="r-lbl">Investment returns</span><span class="r-val pos">+${fK(monthly)} / mo</span></div>
+      <div class="row"><span class="r-lbl">Rental income</span><span class="r-val pos">+$2,500 / mo</span></div>
+      <div class="row total"><span class="r-lbl">Total monthly income</span><span class="r-val pos">+${fK(t2)} / mo</span></div>
+      <hr class="inline-divider">
+      <div class="row total"><span class="r-lbl">Total monthly expenses</span><span class="r-val neg">-${fK(s.expenses)} / mo</span></div>
+      <hr class="inline-divider">
+      <div class="surplus-display"><span class="s-num" style="color:${s2>=0?'var(--green)':'var(--red)'}">${fMo(s2)}</span><span class="s-label">/ mo surplus — Phase 2</span></div>
+    </div>`;
 
-  const phSalePrice = parseFloat(document.getElementById('in-phSalePrice').value) || 0;
-  const phMortgage = parseFloat(document.getElementById('in-phMortgage').value) || 0;
-  const phSellPct = parseFloat(document.getElementById('in-phSellPct').value) || 0;
-  const phRentCF = parseFloat(document.getElementById('in-phRentCF').value) || 0;
-  const phNet = phSalePrice - phMortgage - (phSalePrice * phSellPct / 100);
-  document.getElementById('out-phNet').textContent = fmtDollar(phNet);
-
-  // --- Live-in sequence (Mahogany rented, live at Bermuda ~1yr) ---
-  const seqReno = parseFloat(document.getElementById('in-seqReno').value) || 0;
-  const seqMahRent = parseFloat(document.getElementById('in-seqMahRent').value) || 0;
-  const seqMonths = parseFloat(document.getElementById('in-seqMonths').value) || 0;
-  // During live-in: Mahogany net rent (rent minus its ~$4k mortgage) offsets Bermuda carry (blCF is already net -6000)
-  const seqMahNet = seqMahRent - 4000;
-  const seqLiveInCF = seqChoice === 'on' ? (seqMahNet + blCF) : 0;
-  const seqCFEl = document.getElementById('out-seqCF');
-  seqCFEl.textContent = seqChoice === 'on' ? (fmtMo(seqLiveInCF) + ' / mo') : '$0 / mo';
-  seqCFEl.style.color = seqLiveInCF > 0 ? 'var(--green)' : (seqLiveInCF < 0 ? 'var(--red)' : 'var(--text)');
-
-  const propNWImpact = (blChoice === 'sell' ? blNet : 0) + (phChoice === 'sell' ? phNet : 0) + (seqChoice === 'on' ? -seqReno : 0);
-  // If sequence is ON, it overrides the individual ph/bl monthly choices for the live-in window
-  const propCFImpact = seqChoice === 'on'
-    ? seqLiveInCF
-    : ((blChoice === 'keep' ? blCF : 0) + (phChoice === 'rent' ? phRentCF : 0));
-
-  const adjNetWorth = netWorth + propNWImpact;
-  const adjInvested = invested + propNWImpact;
-  document.getElementById('out-propNW').textContent = fmtM(adjNetWorth);
-  const propCFEl = document.getElementById('out-propCF');
-  propCFEl.textContent = fmtMo(propCFImpact) + ' / mo';
-  propCFEl.style.color = propCFImpact > 0 ? 'var(--green)' : (propCFImpact < 0 ? 'var(--red)' : 'var(--text)');
-
-  // --- Per-SF build estimator (TJ figures) ---
-  const sqft = parseFloat(document.getElementById('in-sqft').value) || 0;
-  const gcMarkup = parseFloat(document.getElementById('in-gcMarkup').value) || 0;
-  const mk = 1 + gcMarkup / 100;
-  document.getElementById('out-sf200').textContent = fmtM(sqft * 200 * mk);
-  document.getElementById('out-sf300').textContent = fmtM(sqft * 300 * mk);
-  document.getElementById('out-sf400').textContent = fmtM(sqft * 400 * mk);
-  const barnSqft = parseFloat(document.getElementById('in-barnSqft').value) || 0;
-  const barnRate = parseFloat(document.getElementById('in-barnRate').value) || 0;
-  const barnCost = barnSqft * barnRate * mk;
-  document.getElementById('out-barnCost').textContent = fmtM(barnCost);
-  document.getElementById('out-combined').textContent = fmtM(sqft * 300 * mk + barnCost);
-
-  // --- House budget ceiling (Erin's % of net worth framework) ---
-  const nwPct = parseFloat(document.getElementById('nwPctSlider').value);
-  document.getElementById('nwPctDisplay').textContent = nwPct + '%';
-  const nwCeiling = adjNetWorth * (nwPct / 100);
-  document.getElementById('out-nwCeiling').textContent = fmtM(nwCeiling);
-
-  const msBorrowable = parseFloat(document.getElementById('in-msBorrowable').value) || 0;
-  const ceilings = { nw: nwCeiling, borrow: msBorrowable };
-  const effectiveCeiling = Math.min(nwCeiling, msBorrowable);
-
-  ['A', 'B', 'C'].forEach(s => {
-    const cost = BUILD[s].build;
-    document.getElementById('out-scen' + s + 'cost').textContent = fmtM(cost);
-    const flag = document.getElementById('out-scen' + s + 'flag');
-    if (cost <= effectiveCeiling) {
-      flag.textContent = 'Within both ceilings';
-      flag.className = 'badge green';
-    } else if (cost <= Math.max(nwCeiling, msBorrowable)) {
-      flag.textContent = 'Exceeds one ceiling';
-      flag.className = 'badge amber';
-    } else {
-      flag.textContent = 'Exceeds both ceilings';
-      flag.className = 'badge amber';
-      flag.style.color = 'var(--red)';
-      flag.style.background = 'var(--red-dim)';
-    }
-  });
-
-  // --- Expenses ---
-  const totalExp = expenses.reduce((s, e) => s + (e.amount || 0), 0);
-  document.getElementById('out-totalExp').textContent = fmtMo(-totalExp);
-  document.getElementById('out-runway').textContent = totalExp > 0 ? (liquidity / totalExp).toFixed(1) : '—';
-
-  // --- Seller finance ---
-  const sfBalance = parseFloat(document.getElementById('in-sfBalance').value) || 0;
-  const sfTerm = parseFloat(document.getElementById('in-sfTerm').value) || 1;
-  const sfGross = parseFloat(document.getElementById('in-sfGross').value) || 0;
-  const sfRate = parseFloat(document.getElementById('sfRateSlider').value) / 100;
-  document.getElementById('sfRateDisplay').textContent = Math.round(sfRate * 100) + '%';
-  const sfEffective = sfGross * sfRate;
-  document.getElementById('out-sfEffective').textContent = fmtMo(sfEffective) + ' / mo';
-  const sfPaidCount = parseFloat(document.getElementById('in-sfPaidCount').value) || 0;
-  document.getElementById('out-sfCollected').textContent = fmtDollar(sfPaidCount * sfGross);
-
-  // --- Other income + return rate ---
-  const otherIncome = parseFloat(document.getElementById('in-otherIncome').value) || 0;
-  const rate = parseFloat(document.getElementById('rateSlider').value);
-  document.getElementById('rateDisplay').textContent = rate + '%';
-  const monthlyInv = adjInvested * (rate / 100) / 12;
-
-  // --- Budget scenario cards (all three, so switching tabs is instant) ---
-  ['A', 'B', 'C'].forEach(s => {
-    const p = s.toLowerCase();
-    const piti = BUILD[s].piti;
-    const inc1 = monthlyInv + sfEffective + otherIncome + propCFImpact;
-    const exp1 = totalExp + piti;
-    const inc2 = monthlyInv + otherIncome + propCFImpact;
-    const exp2 = totalExp + piti;
-
-    document.getElementById(p + '1-inv').textContent = fmtMo(monthlyInv) + ' / mo';
-    document.getElementById(p + '1-sf').textContent = fmtMo(sfEffective) + ' / mo';
-    document.getElementById(p + '1-other').textContent = fmtMo(otherIncome) + ' / mo';
-    const prop1El = document.getElementById(p + '1-prop');
-    prop1El.textContent = fmtMo(propCFImpact) + ' / mo';
-    prop1El.style.color = propCFImpact > 0 ? 'var(--green)' : (propCFImpact < 0 ? 'var(--red)' : 'var(--text)');
-    document.getElementById(p + '1-incTotal').textContent = fmtMo(inc1) + ' / mo';
-    document.getElementById(p + '1-curExp').textContent = fmtMo(-totalExp) + ' / mo';
-    document.getElementById(p + '1-expTotal').textContent = fmtMo(-exp1) + ' / mo';
-    document.getElementById(p + '1-sur').textContent = fmtMo(inc1 - exp1).replace('+', '+').replace('-$', '-$');
-    document.getElementById(p + '1-sur').style.color = (inc1 - exp1) >= 0 ? 'var(--green)' : 'var(--red)';
-    document.getElementById(p + '1-termLabel').textContent = 'months 1–' + sfTerm;
-
-    document.getElementById(p + '2-inv').textContent = fmtMo(monthlyInv) + ' / mo';
-    document.getElementById(p + '2-other').textContent = fmtMo(otherIncome) + ' / mo';
-    const prop2El = document.getElementById(p + '2-prop');
-    prop2El.textContent = fmtMo(propCFImpact) + ' / mo';
-    prop2El.style.color = propCFImpact > 0 ? 'var(--green)' : (propCFImpact < 0 ? 'var(--red)' : 'var(--text)');
-    document.getElementById(p + '2-incTotal').textContent = fmtMo(inc2) + ' / mo';
-    document.getElementById(p + '2-expTotal').textContent = fmtMo(-exp2) + ' / mo';
-    document.getElementById(p + '2-sur').textContent = fmtMo(inc2 - exp2);
-    document.getElementById(p + '2-sur').style.color = (inc2 - exp2) >= 0 ? 'var(--green)' : 'var(--red)';
-  });
-
-  buildChart(adjNetWorth, adjInvested, totalExp, sfEffective, sfTerm);
-}
-
-function buildChart(netWorthStart, investedStart, totalExp, sfEffective, sfTerm) {
-  const s = BUILD[scenario];
-  const rate = parseFloat(document.getElementById('rateSlider').value) / 100;
-  const labels = [];
-  const nwVals = [];
-  let portfolio = investedStart;
-  let homeVal = s.homeVal;
-  let loanBal = s.loan;
-  const annualPI = (s.piti * 12) - (loanBal * 0.0725);
-
-  for (let yr = 0; yr <= 10; yr++) {
-    const equity = homeVal - loanBal;
-    const otherAssetsFloor = netWorthStart - investedStart; // real estate/other/cash/liabilities net, held flat
-    const nw = portfolio + equity + Math.max(0, otherAssetsFloor);
-    nwVals.push(Math.round(nw / 100000) / 10);
-    labels.push('Yr ' + yr);
-
-    if (yr < 10) {
-      const monthsWithSf = Math.max(0, Math.min(12, sfTerm - yr * 12));
-      const sfAnnual = sfEffective * monthsWithSf;
-      const otherIncome = parseFloat(document.getElementById('in-otherIncome').value) || 0;
-      const invReturn = portfolio * rate;
-      const income = invReturn + sfAnnual + otherIncome * 12;
-      const expensesAnnual = (totalExp + s.piti) * 12;
-      const surplus = income - expensesAnnual;
-      portfolio += surplus * 0.5 + invReturn * 0.3;
-      homeVal *= 1.04;
-      const annualInt = loanBal * 0.0725;
-      const principal = annualPI - annualInt;
-      loanBal = Math.max(0, loanBal - principal);
+  // 10-year
+  const r = rate / 100; const labels = [], vals = [];
+  let port = portfolio - s.down - s.constInt, hv = s.homeVal, bal = s.loan;
+  const annualPI = s.pi * 12;
+  for (let yr = 0; yr <= 10; yr++){
+    vals.push(Math.round((port + (hv - bal) + 500000) / 100000) / 10); labels.push('Yr ' + yr);
+    if (yr < 10){
+      const sellerFin = yr < 2 ? 63500 * 12 : 0;
+      const inv = port * r;
+      const surplus = inv + sellerFin + 30000 - s.expenses * 12 - (yr < 3 ? DEFERRED / 3 : 0);
+      port += surplus * 0.5 + inv * 0.3;
+      hv *= 1.04;
+      const principal = annualPI - bal * PERM_RATE / 100;
+      bal = Math.max(0, bal - principal);
     }
   }
-
-  document.getElementById('nw-yr0').textContent = fmtM(nwVals[0] * 100000 * 10);
-  document.getElementById('nw-yr5').textContent = fmtM(nwVals[5] * 100000 * 10);
-  document.getElementById('nw-yr10').textContent = fmtM(nwVals[10] * 100000 * 10);
+  document.getElementById('nw-yr0').textContent = '~$' + vals[0].toFixed(1) + 'M';
+  document.getElementById('nw-sub').textContent = `at $${psf}/SF, after down payment and build interest`;
+  document.getElementById('nw-yr5').textContent = '~$' + vals[5].toFixed(1) + 'M';
+  document.getElementById('nw-yr10').textContent = '~$' + vals[10].toFixed(1) + 'M';
+  document.getElementById('bottom-line').innerHTML = `<strong>Bottom line at $${psf}/SF and ${rate}% returns:</strong> steady-state surplus is ${fMo(s2)}/mo after seller financing ends. ${s2 >= 0 ? 'Net worth keeps growing without drawing principal.' : 'Steady state runs a deficit; the portfolio covers it, but returns or expenses need to move.'} Phase 1 is ${s.gap > 0 ? fK(s.gap) + ' over' : fK(-s.gap) + ' under'} the $2.5M ceiling.`;
 
   if (chart) chart.destroy();
   chart = new Chart(document.getElementById('nwChart'), {
     type: 'line',
-    data: {
-      labels,
-      datasets: [{
-        label: 'Net worth ($M)',
-        data: nwVals,
-        borderColor: '#c9a96e',
-        backgroundColor: 'rgba(201,169,110,0.08)',
-        fill: true,
-        tension: 0.38,
-        pointRadius: 5,
-        pointBackgroundColor: '#c9a96e',
-        pointBorderColor: '#0f0f0f',
-        pointBorderWidth: 2,
-        borderWidth: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#1e1e1e',
-          borderColor: 'rgba(201,169,110,0.3)',
-          borderWidth: 1,
-          titleColor: '#8a8680',
-          bodyColor: '#f0ede8',
-          callbacks: { label: ctx => '$' + ctx.parsed.y.toFixed(1) + 'M' }
-        }
-      },
-      scales: {
-        x: {
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: '#555250', font: { size: 11, family: 'DM Sans' } }
-        },
-        y: {
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: {
-            color: '#555250',
-            font: { size: 11, family: 'DM Sans' },
-            callback: v => '$' + v + 'M'
-          },
-          beginAtZero: false
-        }
-      }
-    }
+    data: { labels, datasets: [{ label: 'Net worth ($M)', data: vals, borderColor: '#c9a96e', backgroundColor: 'rgba(201,169,110,0.08)', fill: true, tension: 0.38, pointRadius: 5, pointBackgroundColor: '#c9a96e', pointBorderColor: '#0f0f0f', pointBorderWidth: 2, borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1e1e1e', borderColor: 'rgba(201,169,110,0.3)', borderWidth: 1, titleColor: '#8a8680', bodyColor: '#f0ede8', callbacks: { label: c => '$' + c.parsed.y.toFixed(1) + 'M' } } },
+      scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#555250', font: { size: 11, family: 'DM Sans' } } },
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#555250', font: { size: 11, family: 'DM Sans' }, callback: v => '$' + v + 'M' }, beginAtZero: false } } }
   });
 }
 
-renderExpenses();
-recalcAll();
+
+// ---------- Inputs ----------
+
+
+
+
+
+const CL_DEFERRED = [
+  ['Barndo mezzanine pods: offices, three bedrooms, two baths', 250000],
+  ['Asphalt driveway', 60000],
+  ['Additional solar and batteries', 45000],
+  ['Rainwater cistern', 25000],
+];
+const CL_BASE = [
+  ['Garage, utility room, rear porch', 150000],
+  ['Barndo phase 1: shell, slab, gym, one bath, roof ready for solar', 400000],
+  ['Pool with wall and equipment', 140000],
+  ['Rock, grading, retaining walls', 170000],
+  ['Safe room, generator, propane, solar sized to batteries, well', 160000],
+  ['Utilities, gravel driveway, fencing, basic landscaping', 110000],
+];
+      // TJ + Trevor, on everything but the house
+     // contingency on hard costs + fee
+const CL_SOFT = 180000;       // permits, engineering, insurance, loan interest reserve
+
+
+const DRAWS = [
+  { month: 1,  label: 'Draw 1', phase: 'Permits, site prep & foundation start', pct: 12 },
+  { month: 4,  label: 'Draw 2', phase: 'Framing complete', pct: 20 },
+  { month: 7,  label: 'Draw 3', phase: 'Mechanicals rough-in (HVAC, plumbing, electric)', pct: 18 },
+  { month: 10, label: 'Draw 4', phase: 'Drywall, windows & exterior', pct: 18 },
+  { month: 14, label: 'Draw 5', phase: 'Interior finishes & cabinetry', pct: 22 },
+  { month: 18, label: 'Draw 6', phase: 'Punch list, fixtures & completion', pct: 10 },
+];
+
+function clStack(psf){
+  const house = HOUSE_SF * psf;
+  const others = CL_BASE.reduce((a,b)=>a+b[1],0);
+  const fee = Math.round(others * FEE_PCT);
+  const sub = house + others + fee;
+  const cont = Math.round(sub * CONT_PCT);
+  const total = sub + cont + CL_SOFT;
+  const deferred = CL_DEFERRED.reduce((a,b)=>a+b[1],0);
+  return { psf, house, others, fee, sub, cont, soft: CL_SOFT, total, deferred };
+}
+function clScen(psf){
+  const s = clStack(psf);
+  const down = Math.round(s.total * DOWN_PCT / 1000) * 1000;
+  const loan = s.total - down;
+  const homeVal = Math.round((s.total + LAND) / 10000) * 10000;
+  return { ...s, down, loan, homeVal, tax: Math.round(homeVal * 0.01 / 12), ins: Math.round(homeVal * 0.0019 / 12) };
+}
+
+let clRate = 8.0, buildChart = null;
+
+function cfmt(n){ if (Math.abs(n) >= 1000000) return '$' + (n/1000000).toFixed(2).replace(/\.?0+$/,'') + 'M'; return '$' + Math.round(n).toLocaleString(); }
+function cfmtK(n){ return '$' + Math.round(n).toLocaleString(); }
+function cfmtMo(n){ return (n >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(n)).toLocaleString() + ' / mo'; }
+function cpmt(p, r, m){ const i = r/100/12; return p*i*Math.pow(1+i,m)/(Math.pow(1+i,m)-1); }
+
+function renderTabs_unused(){
+  document.getElementById('cl-tabs').innerHTML = PSFS.map(p => {
+    const s = clStack(p);
+    return `<button class="tab${p===psf?' on':''}" onclick="setPsf(${p})">$${p} / SF<small>Phase 1 ${cfmt(s.total)}</small></button>`;
+  }).join('');
+}
+function clUpdateRate(v){ clRate = parseFloat(v); document.getElementById('cl-rate-display').textContent = clRate.toFixed(1) + '%'; clRender(); }
+
+function buildSchedule(sc){
+  const sched = []; let balance = 0, cumInt = 0; const drawMap = {};
+  DRAWS.forEach(d => drawMap[d.month] = Math.round(sc.loan * d.pct / 100));
+  const tot = Object.values(drawMap).reduce((a,b)=>a+b,0);
+  drawMap[18] += sc.loan - tot;
+  for (let mo = 1; mo <= 18; mo++){
+    const draw = drawMap[mo] || 0; balance += draw;
+    const interest = Math.round(balance * clRate / 100 / 12); cumInt += interest;
+    const d = DRAWS.find(x => x.month === mo);
+    sched.push({ month: mo, draw, balance, interest, cumInt, phase: d ? d.phase : null, drawLabel: d ? d.label : null });
+  }
+  return sched;
+}
+
+function clRender(){
+  const sc = clScen(psf);
+  const sched = buildSchedule(sc);
+  const totalInt = sched[17].cumInt;
+  const pi = cpmt(sc.loan, PERM_RATE, 360);
+  const piti = Math.round(pi + sc.tax + sc.ins);
+  const gap = sc.total - CEILING;
+
+  // Top metrics
+  document.getElementById('cl-top-metrics').innerHTML = `
+    <div class="m gold"><div class="ml">Main house, ${HOUSE_SF.toLocaleString()} SF</div><div class="mv">${cfmt(sc.house)}</div><div class="ms">at $${psf}/SF</div></div>
+    <div class="m"><div class="ml">Phase 1 build total</div><div class="mv">${cfmt(sc.total)}</div><div class="ms">house, barndo shell, pool, site, systems</div></div>
+    <div class="m ${gap > 0 ? 'red' : 'green'}"><div class="ml">vs. $2.5M ceiling</div><div class="mv">${gap > 0 ? '+' : '-'}${cfmt(Math.abs(gap))}</div><div class="ms">${gap > 0 ? 'over' : 'under'} the ceiling</div></div>
+    <div class="m amber"><div class="ml">Deferred, cash as we go</div><div class="mv">${cfmt(sc.deferred)}</div><div class="ms">barndo pods, asphalt, more solar</div></div>`;
+
+  // Ceiling bar
+  const maxBar = 3200000;
+  const fill = document.getElementById('cl-ceil-fill');
+  fill.style.width = Math.min(100, sc.total / maxBar * 100) + '%';
+  fill.classList.toggle('over', gap > 0);
+  document.getElementById('cl-ceil-mark').style.left = (CEILING / maxBar * 100) + '%';
+  document.getElementById('cl-ceil-text').textContent = `Phase 1 at $${psf}/SF`;
+  const cv = document.getElementById('cl-ceil-val');
+  cv.textContent = `${cfmt(sc.total)} (${gap > 0 ? cfmt(gap) + ' over' : cfmt(-gap) + ' under'})`;
+  cv.className = 'rv ' + (gap > 0 ? 'r' : 'g');
+
+  // Cost stack
+  document.getElementById('cl-stack-head').textContent = `Phase 1 at $${psf}/SF`;
+  let st = `<div class="row"><span class="rl">Main house, ${HOUSE_SF.toLocaleString()} SF conditioned × $${psf}</span><span class="rv gold">${cfmtK(sc.house)}</span></div>`;
+  CL_BASE.forEach(b => st += `<div class="row"><span class="rl">${b[0]}</span><span class="rv">${cfmtK(b[1])}</span></div>`);
+  st += `<div class="row"><span class="rl">TJ and Trevor's 8% on everything but the house</span><span class="rv">${cfmtK(sc.fee)}</span></div>`;
+  st += `<div class="row"><span class="rl">Contingency, 12%</span><span class="rv">${cfmtK(sc.cont)}</span></div>`;
+  st += `<div class="row"><span class="rl">Permits, engineering, insurance, loan interest reserve</span><span class="rv">${cfmtK(sc.soft)}</span></div>`;
+  st += `<div class="row tot"><span class="rl">Phase 1 total</span><span class="rv gold">${cfmtK(sc.total)}</span></div>`;
+  st += `<div class="idiv"></div><div class="row"><span class="rl">Deferred, cash as we go (not financed)</span><span class="rv a">${cfmtK(sc.deferred)}</span></div>`;
+  CL_DEFERRED.forEach(d => st += `<div class="row sub"><span class="rl">${d[0]}</span><span class="rv" style="color:var(--hint)">${cfmtK(d[1])}</span></div>`);
+  st += `<div class="row tot"><span class="rl">Everything, eventually</span><span class="rv">${cfmtK(sc.total + sc.deferred)}</span></div>`;
+  document.getElementById('cl-stack').innerHTML = st;
+
+  // Loan overview
+  document.getElementById('cl-overview-metrics').innerHTML = `
+    <div class="m gold"><div class="ml">Construction loan</div><div class="mv">${cfmt(sc.loan)}</div><div class="ms">${cfmt(sc.down)} down (${Math.round(DOWN_PCT*100)}%), ${clRate.toFixed(1)}% interest-only</div></div>
+    <div class="m amber"><div class="ml">Total construction interest</div><div class="mv">${cfmt(totalInt)}</div><div class="ms">over 18 months</div></div>
+    <div class="m"><div class="ml">Avg monthly interest</div><div class="mv">${cfmt(Math.round(totalInt/18))}</div><div class="ms">Mo 1: ${cfmt(sched[0].interest)} → Mo 18: ${cfmt(sched[17].interest)}</div></div>
+    <div class="m green"><div class="ml">Permanent PITI</div><div class="mv">${cfmt(piti)}/mo</div><div class="ms">at ${PERM_RATE}% 30yr fixed</div></div>`;
+
+  // Draw pills
+  document.getElementById('cl-draws-row').innerHTML = DRAWS.map(d => `
+    <div class="draw-pill"><div class="dp-label">${d.label} · Month ${d.month}</div><div class="dp-phase">${d.phase}</div><div class="dp-amt">${cfmt(Math.round(sc.loan*d.pct/100))}</div><div class="dp-pct">${d.pct}% of loan</div></div>`).join('');
+
+  // Table
+  let tb = '';
+  sched.forEach(r => {
+    const isD = r.draw > 0;
+    tb += `<tr${isD?' class="draw-row"':''}><td>Month ${r.month}${isD?`<span class="badge-draw">${r.drawLabel}</span>`:''}</td>
+      <td style="color:${isD?'var(--gold)':'var(--hint)'}">${r.phase ? r.phase.split('(')[0].trim() : '—'}</td>
+      <td style="color:${isD?'var(--gold)':'var(--hint)'}">${isD ? cfmt(r.draw) : '—'}</td>
+      <td style="color:var(--text)">${cfmt(r.balance)}</td>
+      <td style="color:var(--amber)">${cfmt(r.interest)}/mo</td>
+      <td>${cfmt(r.cumInt)}</td></tr>`;
+  });
+  tb += `<tr class="tot-row"><td colspan="5">Total construction interest paid</td><td style="color:var(--amber)">${cfmt(totalInt)}</td></tr>`;
+  document.getElementById('cl-draw-tbody').innerHTML = tb;
+
+  // Chart
+  if (buildChart) buildChart.destroy();
+  buildChart = new Chart(document.getElementById('cl-buildChart'), {
+    type: 'bar',
+    data: { labels: sched.map(r=>'Mo '+r.month), datasets: [
+      { label: 'Outstanding balance', data: sched.map(r=>r.balance), backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.15)', borderWidth: 1, yAxisID: 'y', order: 2 },
+      { label: 'Cumulative interest paid', data: sched.map(r=>r.cumInt), type: 'line', borderColor: '#c9a96e', pointBackgroundColor: '#c9a96e', pointRadius: 3, pointBorderWidth: 0, borderWidth: 2, tension: 0.4, fill: false, yAxisID: 'y2', order: 1 } ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1d1d1d', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, titleColor: '#857f78', bodyColor: '#ede9e3', callbacks: { label: c => c.dataset.label + ': $' + Math.round(c.parsed.y).toLocaleString() } } },
+      scales: { x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#4a4640', font: { size: 10 } } },
+        y: { position: 'left', grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#4a4640', font: { size: 10 }, callback: v => '$' + (v/1000).toFixed(0) + 'K' } },
+        y2: { position: 'right', grid: { display: false }, ticks: { color: '#857f78', font: { size: 10 }, callback: v => '$' + (v/1000).toFixed(0) + 'K' } } } }
+  });
+
+  // Perm
+  const permPI = Math.round(pi);
+  document.getElementById('cl-perm-piti').textContent = '$' + piti.toLocaleString() + ' / mo';
+  document.getElementById('cl-perm-loan').textContent = cfmt(sc.loan);
+  document.getElementById('cl-perm-pi').textContent = '$' + permPI.toLocaleString() + ' / mo';
+  document.getElementById('cl-perm-tax').textContent = '$' + sc.tax.toLocaleString() + ' / mo';
+  document.getElementById('cl-perm-ins').textContent = '$' + sc.ins.toLocaleString() + ' / mo';
+  const yr1Prin = Math.round((permPI - sc.loan * PERM_RATE/100/12) * 12);
+  document.getElementById('cl-perm-prin').textContent = '$' + yr1Prin.toLocaleString();
+
+  // Waterfall
+  document.getElementById('cl-waterfall').innerHTML = `
+    <div class="wf-item"><span class="wl"><span class="wf-dot" style="background:#857f78"></span>Land (already paid)</span><span class="wr" style="color:var(--muted)">${cfmt(LAND)}</span></div>
+    <div class="wf-item"><span class="wl"><span class="wf-dot" style="background:var(--gold)"></span>Phase 1 build at $${psf}/SF</span><span class="wr">${cfmt(sc.total)}</span></div>
+    <div class="wf-item"><span class="wl"><span class="wf-dot" style="background:var(--amber)"></span>Construction loan interest (18 months)</span><span class="wr" style="color:var(--amber)">${cfmt(totalInt)}</span></div>
+    <div class="wf-item"><span class="wl"><span class="wf-dot" style="background:var(--blue)"></span>Down payment (cash out of pocket)</span><span class="wr" style="color:var(--blue)">${cfmt(sc.down)}</span></div>
+    <div class="wf-item"><span class="wl"><span class="wf-dot" style="background:var(--hint)"></span>Deferred items, cash as we go</span><span class="wr" style="color:var(--muted)">${cfmt(sc.deferred)}</span></div>
+    <div class="wf-total"><span>Total cash into project (land + down + interest + deferred)</span><span class="wr">${cfmt(LAND + sc.down + totalInt + sc.deferred)}</span></div>
+    <p class="note" style="margin-top:8px">Remaining ${cfmt(sc.loan)} financed via construction-to-perm at ${PERM_RATE}% / 30yr. Completed value assumed at cost plus land, ${cfmt(sc.homeVal)}; an appraisal above cost lowers LTV.</p>`;
+
+  // Cash flow
+  const i1 = sched[0].interest, i18 = sched[17].interest;
+  document.getElementById('cl-int-mo1').textContent = '-$' + i1.toLocaleString() + ' / mo';
+  document.getElementById('cl-int-mo18').textContent = '-$' + i18.toLocaleString() + ' / mo';
+  document.getElementById('cl-surplus-mo1').textContent = cfmtMo(134750 - 4500 - 22000 - i1);
+  document.getElementById('cl-surplus-mo18').textContent = cfmtMo(134750 - 4500 - 22000 - i18);
+
+  // Amortization
+  let bal = sc.loan, hv = sc.homeVal, am = ''; const r12 = PERM_RATE/100/12;
+  for (let yr = 1; yr <= 5; yr++){
+    const open = bal; let aI = 0, aP = 0;
+    for (let m = 0; m < 12; m++){ const iM = bal*r12, pM = permPI - iM; aI += iM; aP += pM; bal -= pM; }
+    hv *= 1.04;
+    am += `<tr><td>Year ${yr}</td><td>${cfmt(open)}</td><td>${cfmt(permPI*12)}</td><td style="color:var(--green)">${cfmt(aP)}</td><td style="color:var(--amber)">${cfmt(aI)}</td><td>${cfmt(bal)}</td><td style="color:var(--gold)">${cfmt(hv - bal)}</td></tr>`;
+  }
+  document.getElementById('cl-amort-tbody').innerHTML = am;
+  document.getElementById('cl-equity-note').textContent = `Home value starts at ${cfmt(sc.homeVal)} and appreciates 4%/yr. Equity = estimated value minus remaining loan balance.`;
+}
+
+
+(function(){
+  var months=[{name:"November 2026",y:2026,m:10},{name:"December 2026",y:2026,m:11},{name:"January 2027",y:2027,m:0}];
+  function d(y,m,day){return new Date(y,m,day).getTime();}
+  var SD=[d(2026,10,17),d(2026,11,3)],DD=[d(2026,11,7),d(2026,11,14)],CD=[d(2026,11,16),d(2026,11,23)],SLIP=[d(2026,11,28),d(2027,0,8)];
+  var today=d(2026,10,20);
+  var marks={};[d(2026,10,23),d(2026,11,3),d(2026,11,7),d(2026,11,16),d(2026,11,23)].forEach(function(t){marks[t]=1;});
+  var host=document.getElementById("months");
+  months.forEach(function(mo){
+    var box=document.createElement("div");box.className="month";
+    var h=document.createElement("h3");h.textContent=mo.name;box.appendChild(h);
+    var dow=document.createElement("div");dow.className="dow";
+    ["S","M","T","W","T","F","S"].forEach(function(x){var e=document.createElement("div");e.textContent=x;dow.appendChild(e);});
+    box.appendChild(dow);
+    var days=document.createElement("div");days.className="days";
+    var first=new Date(mo.y,mo.m,1).getDay();
+    for(var i=0;i<first;i++){days.appendChild(document.createElement("div"));}
+    var n=new Date(mo.y,mo.m+1,0).getDate();
+    for(var day=1;day<=n;day++){
+      var t=d(mo.y,mo.m,day);var e=document.createElement("div");e.textContent=day;
+      if(t>=SD[0]&&t<=SD[1])e.classList.add("sd");
+      else if(t>=DD[0]&&t<=DD[1])e.classList.add("dd");
+      else if(t>=CD[0]&&t<=CD[1])e.classList.add("cd");
+      else if(t>=SLIP[0]&&t<=SLIP[1])e.classList.add("slip");
+      if(t===today)e.classList.add("today");
+      if(marks[t])e.classList.add("mark");
+      days.appendChild(e);
+    }
+    box.appendChild(days);host.appendChild(box);
+  });
+})();
+
+function renderGlance(){
+  const all = PSFS.map(scen);
+  const M = n => '$' + (n/1000000).toFixed(2) + 'M';
+  const c = (f, cls) => all.map(x => `<td class="n ${x.psf===psf?'on':''} ${cls?cls(x):''}">${f(x)}</td>`).join('');
+  document.getElementById('glance-table').innerHTML = `
+    <thead><tr><th>What</th>${all.map(x=>`<th class="n ${x.psf===psf?'on':''}">At $${x.psf}/SF</th>`).join('')}</tr></thead>
+    <tbody>
+    <tr><td>Main house, 4,250 SF conditioned</td>${c(x=>M(x.house))}</tr>
+    <tr><td>Garage, utility room, rear porch</td>${c(()=>M(150000))}</tr>
+    <tr><td>Barndo phase 1: shell, slab, gym, one bath, roof ready for solar</td>${c(()=>M(400000))}</tr>
+    <tr><td>Pool with wall and equipment</td>${c(()=>M(140000))}</tr>
+    <tr><td>Rock, grading, retaining walls</td>${c(()=>M(170000))}</tr>
+    <tr><td>Safe room, generator, propane, solar sized to batteries, well</td>${c(()=>M(160000))}</tr>
+    <tr><td>Utilities, gravel driveway, fencing, basic landscaping</td>${c(()=>M(110000))}</tr>
+    <tr><td>TJ and Trevor's 8% on everything but the house</td>${c(x=>M(x.fee))}</tr>
+    <tr><td>Contingency, 12%</td>${c(x=>M(x.cont))}</tr>
+    <tr><td>Permits, engineering, insurance, loan interest</td>${c(()=>M(SOFT))}</tr>
+    <tr class="total"><td>Phase 1 total</td>${c(x=>M(x.total))}</tr>
+    <tr><td>vs. $2.5M ceiling</td>${c(x=>(x.gap>0?'+':'-')+M(Math.abs(x.gap)), x=>x.gap>0?'bad':'ok')}</tr>
+    <tr><td>Later, cash as we go: barndo offices and bedrooms, paved driveway, more solar</td>${c(()=>M(DEFERRED))}</tr>
+    </tbody>`;
+}
+
+render();
+clRender();
+renderGlance();
 </script>
 </body>
 </html>
