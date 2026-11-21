@@ -237,6 +237,7 @@
 @media (max-width:620px){.glance .months{grid-template-columns:1fr}}
 
 .glance td.ok{color:var(--green)}.glance td.bad{color:var(--red)}
+.glance table.furn{font-size:12.5px;margin-bottom:6px}.glance table.furn td{vertical-align:top}.glance table.furn td:nth-child(2){white-space:normal;color:var(--text)}.glance table.furn td:first-child{color:var(--text);font-weight:500}
 </style>
 </head>
 <body>
@@ -245,7 +246,7 @@
   <div class="header">
     <div class="eyebrow">Dugger Estate · Build &amp; Financial Model · Updated Nov 21, 2026</div>
     <h1>Brazier Lane<br><em>Build &amp; Cash Flow Model</em></h1>
-    <p class="subtitle">One scenario selector drives all three views. Pick TJ's price per square foot for the 4,250 SF house; the Financial Model shows the full cost stack, cash flow and 10-year trajectory, and the Construction Loan view shows draws, interest ramp and the permanent mortgage.</p>
+    <p class="subtitle">One scenario selector drives the three budget views; the Furnishing and Design tab is the room-by-room shopping list. Pick TJ's price per square foot for the 4,250 SF house; the Financial Model shows the full cost stack, cash flow and 10-year trajectory, and the Construction Loan view shows draws, interest ramp and the permanent mortgage.</p>
   </div>
 
   <div class="psf-bar"><span class="lbl">TJ's $/SF, house</span><div class="tab-row" id="tabs" style="margin:0"></div></div>
@@ -254,6 +255,7 @@
     <button class="view on" onclick="setView('glance',this)">At a Glance</button>
     <button class="view" onclick="setView('fin',this)">Financial Model</button>
     <button class="view" onclick="setView('cl',this)">Construction Loan</button>
+    <button class="view" onclick="setView('furn',this)">Furnishing and Design</button>
   </div>
 
   <div class="panel glance on" id="panel-glance">
@@ -517,6 +519,108 @@
 
   </div>
 
+  <div class="panel glance" id="panel-furn">
+<p class="sub">Room by room, on the 11/20 program (house about 4,250 SF, barndo 3,500 to 4,000 SF). Sizes are planning dimensions to shop against, not drawn rooms. Plug a piece back into the floor plan when the layout lands and keep or cut it then.</p>
+
+<div class="callout" style="margin-top:0">
+<b>How to read the "When" column.</b> <b>Now</b> = size-forgiving, timeless, and worth stacking in storage when a deal shows up. <b>DD</b> = buy once Maurice's Dec 7 to 14 drawings lock wall lengths and openings. <b>Built</b> = wait until you can stand in the room. Lighting, appliances and anything plumbed or wired go to DD at the earliest because the electrical and plumbing plans are drawn from them.
+</div>
+
+<h2>Shop now (deal list)</h2>
+<p>These survive almost any layout. Winter is also the off-season for outdoor furniture and the post-holiday sale window for beds, rugs and dining.</p>
+<table class="furn">
+<thead><tr><th>Piece</th><th>Target size</th><th>Room</th><th>Why now</th></tr></thead>
+<tbody>
+<tr><td>Dining table, seats 10</td><td>96 to 108 in long x 42 to 44 in wide, 30 in tall</td><td>Dining</td><td>Dining zone is ~14 x 16 ft in any version. Solid wood, rectangular. Chairs can come later.</td></tr>
+<tr><td>King bed frame, master</td><td>Frame about 86 x 90 in (king mattress 76 x 80)</td><td>Master</td><td>Bedroom is ~380 SF; a king with 36 in walk-around fits every layout. Upholstered or wood, low profile under the vaulted beam.</td></tr>
+<tr><td>Master nightstands (2)</td><td>28 to 32 in wide, 20 in deep, 26 to 30 in tall</td><td>Master</td><td>Match to the bed. Buy as a set with the frame if the deal is good.</td></tr>
+<tr><td>Kids' beds (2)</td><td>Full or queen; queen frame about 65 x 85 in</td><td>Jackson, Marley</td><td>Rooms are ~150 to 170 SF each. Queen fits with a desk; full leaves more floor. Jackson's can be a bunk if you want the second sleeper.</td></tr>
+<tr><td>Guest bed, house</td><td>Queen frame about 65 x 85 in</td><td>Guest</td><td>Small room, ~150 SF. Platform frame, no footboard.</td></tr>
+<tr><td>Barndo guest beds (3)</td><td>Queen, or two queens and one pair of twins</td><td>Barndo mezzanine</td><td>Hotel-style, identical frames. These are year 2 or 3 rooms, so only buy if the deal is real and storage is free.</td></tr>
+<tr><td>Area rugs</td><td>Great room 12 x 15 ft (or 10 x 14); master 9 x 12; kids and guest 8 x 10; loft 6 x 9; dining 9 x 12 under a 10-seat table</td><td>Everywhere with hardwood</td><td>Standard sizes, easy to return, roll up small. Wool or performance blend. Pattern decisions can wait; neutrals buy now.</td></tr>
+<tr><td>Accent chairs (2 to 4)</td><td>About 30 to 34 in wide, 34 in deep</td><td>Great room, master, loft</td><td>Fit any room. Leather or performance fabric. A matched pair for the great room, singles elsewhere.</td></tr>
+<tr><td>Outdoor dining set, seats 8</td><td>Table 84 to 96 x 40 in; chairs 24 in wide</td><td>Covered porch</td><td>Porch runs the full length of great room and kitchen, about 60 ft, so there is room for dining and lounge zones. Teak or powder-coated aluminum. Off-season pricing Dec to Feb.</td></tr>
+<tr><td>Outdoor lounge seating</td><td>Sectional ~110 x 110 in or sofa 84 in + 2 chairs; 2 chaise loungers 78 x 30 in for the master patio</td><td>Porch, pool deck, master patio</td><td>Same off-season logic. Covers and cushions store flat.</td></tr>
+<tr><td>Gym equipment</td><td>Rack 48 x 48 x 90 in each; rig run 10 to 16 ft; dumbbell rack 72 x 24 in</td><td>Barndo gym</td><td>Most of this moves from the Mahogany garage gym. Add a second rack, a sled and plates now if a deal shows up; gym bays are sized ~20 ft deep each side of the turf.</td></tr>
+<tr><td>Bedroom dressers (4)</td><td>Master 72 x 20 x 34 in; kids and guest 48 to 60 x 18 x 34 in</td><td>Bedrooms</td><td>Standard depths. Match wood tone to the bed frames.</td></tr>
+<tr><td>Entry bench and console</td><td>Bench 48 x 18 in; console 60 x 14 in</td><td>Foyer</td><td>Foyer is in the ~280 SF circulation allowance; any 5 ft wall takes these.</td></tr>
+</tbody></table>
+
+<h2>Buy at DD (Dec 7 to 14, dimensions locked)</h2>
+<table class="furn">
+<thead><tr><th>Piece</th><th>Target size</th><th>Room</th><th>Why wait for DD</th></tr></thead>
+<tbody>
+<tr><td>Great room sectional</td><td>L-shape about 120 x 120 in, or 130 in sofa + chaise; seat depth 24 to 26 in</td><td>Great room</td><td>This is the anchor. Its footprint depends on where the fireplace wall, stacking doors and loft rail land. Pick the style now, order after DD.</td></tr>
+<tr><td>Coffee and side tables</td><td>Coffee 54 x 30 in or 48 in round; sides 22 to 24 in</td><td>Great room</td><td>Sized to the sectional.</td></tr>
+<tr><td>Counter stools (6 to 8)</td><td>Seat 24 to 26 in for 36 in counters; 18 to 20 in wide each at 24 in spacing</td><td>Kitchen islands</td><td>Island lengths set how many fit. Two full-size islands likely take 4 on the outer island and 2 to 3 at the bar window.</td></tr>
+<tr><td>Dining chairs (10)</td><td>20 to 22 in wide, 36 in tall; 2 end chairs can be armed</td><td>Dining</td><td>Match to the table once you know the clearance to the wine wall.</td></tr>
+<tr><td>Appliance package</td><td>48 in range and hood; two 36 in fridge columns or one 48 in; 24 in drink and wine drawers; two dishwashers; 30 in wall oven and micro drawer</td><td>Kitchen, scullery</td><td>Dark stainless, one brand, no panel-ready. Spec at DD so cabinets, gas and electric are drawn around them. Buy on a holiday sale once the model list is set; most brands hold a price-protection window.</td></tr>
+<tr><td>Laundry pairs (2)</td><td>27 in wide, 31 to 33 in deep, 39 in tall each; stack or side by side</td><td>Master laundry, kids' laundry</td><td>Side by side needs a 60 in wall. Decide at DD.</td></tr>
+<tr><td>Garage utility fridge and chest freezer</td><td>Fridge 36 x 30 x 70 in; chest freezer 15 to 20 cu ft, about 55 x 30 x 34 in</td><td>Garage utility room (~160 SF)</td><td>Room is conditioned; confirm door swing and outlet locations.</td></tr>
+<tr><td>Office desks (2) and conference table</td><td>Desks 72 x 30 in; conference 96 x 42 in with 8 chairs</td><td>Barndo mezzanine</td><td>Office pod size comes with the barndo DD, which trails the house.</td></tr>
+<tr><td>Kids' den fit-out</td><td>Climbing holds for one solid wall ~10 x 10 ft; wall-mount hoop; cubby storage 48 x 16 x 36 in; soft tile flooring</td><td>Kids' den (~200 SF)</td><td>Hoop and climbing wall need blocking in the framing, so they go on the DD set.</td></tr>
+<tr><td>Closet systems</td><td>Master: two closets off a ~450 SF bath-closet-laundry block; kids and guest: 6 to 8 ft reach-ins</td><td>All bedrooms</td><td>Measured and ordered from the DD plan; installed after drywall.</td></tr>
+</tbody></table>
+
+<h2>Wait until built</h2>
+<table class="furn">
+<thead><tr><th>Piece</th><th>Target size</th><th>Room</th><th>Why wait</th></tr></thead>
+<tbody>
+<tr><td>Statement chandeliers (2)</td><td>36 to 48 in diameter, hung 8 to 9 ft above the floor in a 24 ft room</td><td>Great room</td><td>Picked from the room with the trusses up. Fixture boxes and blocking go in at framing; the fixture itself can be the last thing in.</td></tr>
+<tr><td>Island pendants (3 to 4), dining fixture, sconces</td><td>Pendants 12 to 18 in; dining fixture 36 to 48 in long over a 9 ft table</td><td>Kitchen, dining, powder, master</td><td>Same logic. Choose after cabinets and counters are in.</td></tr>
+<tr><td>TVs and media</td><td>Barndo lounge 85 to 98 in or a 120 in screen; loft 55 to 65 in; bedrooms 43 to 55 in</td><td>Barndo lounge, loft, bedrooms</td><td>Tech ages fast and prices drop. Run the conduit and blocking at framing.</td></tr>
+<tr><td>Barndo lounge sectional</td><td>Modular, seats 8 to 10, about 150 x 110 in</td><td>Barndo lounge (movie room)</td><td>Sized to the TV wall and the mezzanine overhang. Phase 2 room anyway.</td></tr>
+<tr><td>Mattresses</td><td>King 76 x 80; queens 60 x 80</td><td>All bedrooms</td><td>Compression beds ship in days. Nothing to gain by storing them.</td></tr>
+<tr><td>Window treatments</td><td>Stacking door wall ~30 to 40 ft of motorized shade; bedroom blackout</td><td>Great room, master, kids</td><td>Measured from the finished openings.</td></tr>
+<tr><td>Art, mirrors, lamps, decor</td><td>Foyer mirror 36 to 48 in; bedside lamps 24 to 28 in</td><td>Everywhere</td><td>Scale is impossible to judge until the walls exist.</td></tr>
+<tr><td>Loft seating</td><td>72 in loveseat or two 30 in chairs, 48 in bookcase</td><td>Loft (~150 SF)</td><td>Depends on the rail length and the opening to the den.</td></tr>
+<tr><td>Fire pit, heaters, umbrellas</td><td>Fire table 48 to 60 in; 2 to 3 patio heaters</td><td>Pool deck, porch</td><td>Pool and patio layout set the spots. Off-season pricing applies here too, so if a deal is big enough, store it.</td></tr>
+</tbody></table>
+
+<h2>Room by room</h2>
+<p>Allowances from the 11/20 Design Specs. The rough furnishing budget is mid-range, not luxury, and excludes appliances, lighting and the gym.</p>
+<table class="furn">
+<thead><tr><th>Room</th><th>Allowance</th><th>What goes in it</th><th>Rough budget</th></tr></thead>
+<tbody>
+<tr><td>Great room</td><td>~750 SF, 24 to 25 ft ceiling</td><td>Sectional, 2 accent chairs, coffee table, 2 side tables, console behind the sofa (72 x 16 in), 12 x 15 rug, 2 chandeliers, floor lamp, fireplace tools</td><td>$18K to $30K</td></tr>
+<tr><td>Kitchen and dining</td><td>~600 SF</td><td>10-seat table, 10 chairs, 6 to 8 counter stools, 3 to 4 pendants, dining fixture, 9 x 12 rug, wine wall racking (built-in), bar cart</td><td>$12K to $22K</td></tr>
+<tr><td>Scullery</td><td>~220 SF</td><td>Lockers and drop zone (built-in), pantry shelving (built-in), dog crate 42 x 28 in and bed, step stool, bins</td><td>$2K to $4K beyond built-ins</td></tr>
+<tr><td>Master bedroom</td><td>~380 SF, vaulted</td><td>King bed, 2 nightstands, 72 in dresser, bench at the foot (60 x 18 in), 1 reading chair, 9 x 12 rug, 2 lamps, blackout treatment</td><td>$10K to $18K</td></tr>
+<tr><td>Master bath, closets, laundry</td><td>~450 SF block</td><td>Two closet systems, laundry pair, vanity stool, hampers, mirrors, sconces, towel storage</td><td>$8K to $15K (closets are most of it)</td></tr>
+<tr><td>Powder room</td><td>~50 SF</td><td>Bold wallpaper or tile, 24 to 30 in vanity, mirror, 2 sconces</td><td>$2K to $4K</td></tr>
+<tr><td>Pool bath</td><td>~50 SF</td><td>Durable vanity, hooks for 6 to 8 towels, bench, outdoor-rated mat</td><td>$1.5K to $3K</td></tr>
+<tr><td>Foyer and circulation</td><td>~280 SF</td><td>Console, bench, mirror, runner 2.5 x 10 ft, stair runner if wanted</td><td>$2K to $5K</td></tr>
+<tr><td>Garage utility room</td><td>~160 SF, conditioned</td><td>Second fridge, chest freezer, 3 to 4 steel shelving units 48 x 18 x 72 in, mechanicals take the rest</td><td>$3K to $5K</td></tr>
+<tr><td>Covered porch and patio</td><td>Full length of great room and kitchen</td><td>8-seat outdoor dining, outdoor sectional or sofa and chairs, 2 to 4 loungers at the pool, fire table, heaters, outdoor rug 9 x 12</td><td>$10K to $20K</td></tr>
+<tr><td>Master patio</td><td>Private, beside the main patio</td><td>2 loungers, small side table, planter screen for the separation</td><td>$2K to $4K</td></tr>
+<tr><td>Jackson's room</td><td>~150 to 170 SF</td><td>Full or queen bed (bunk option), nightstand, 48 to 60 in dresser, desk 42 x 24 in and chair, 8 x 10 rug, blackout treatment</td><td>$3K to $6K</td></tr>
+<tr><td>Marley's room</td><td>~150 to 170 SF</td><td>Same list; crib to toddler to full bed path if you buy a convertible now</td><td>$3K to $6K</td></tr>
+<tr><td>Jack-and-Jill bath</td><td>In the ~440 SF kids' block</td><td>Double vanity (built-in), step stools, mirrors, sconces, hooks</td><td>$1K to $2K beyond built-ins</td></tr>
+<tr><td>Guest bedroom</td><td>~150 SF</td><td>Queen bed, 2 small nightstands (20 in), 48 in dresser, 1 chair, 8 x 10 rug, luggage rack</td><td>$3K to $5K</td></tr>
+<tr><td>Hall bath</td><td>In the ~200 SF guest block</td><td>Vanity (built-in), mirror, sconces</td><td>$1K</td></tr>
+<tr><td>Kids' den</td><td>~200 SF, vaulted on the tall side</td><td>Climbing wall holds and crash pad 8 x 5 ft, wall hoop, cubby storage, bean bags or floor cushions, small table and 4 stools, soft flooring</td><td>$3K to $6K</td></tr>
+<tr><td>Loft</td><td>~150 SF</td><td>Loveseat or 2 chairs, small table, bookcase, 6 x 9 rug, 55 to 65 in TV if wanted</td><td>$3K to $6K</td></tr>
+<tr><td>Kids' laundry</td><td>In the ~330 SF hall block</td><td>Laundry pair, folding counter (built-in), hampers</td><td>$2.5K to $4K</td></tr>
+<tr><td>Barndo lounge and kitchenette</td><td>Under the toy-side mezzanine</td><td>Modular sectional for 8 to 10, 85 to 98 in TV or projector and 120 in screen, media console 84 in, 4 counter stools, small fridge, 10 x 14 rug</td><td>$12K to $22K (phase 2)</td></tr>
+<tr><td>Barndo gym</td><td>Both sides of the turf track, full height</td><td>Racks and rig from Mahogany, turf 40 to 60 ft run, rubber flooring, dumbbell and plate storage, sled, bikes and rowers, fans, mirrors 48 x 72 in panels, wall hoop</td><td>$5K to $15K beyond what you own</td></tr>
+<tr><td>Barndo offices (2) and conference</td><td>Mezzanine pod over the gym end</td><td>2 desks 72 x 30 in, 2 task chairs, 2 bookcases, conference table 96 x 42 in, 8 chairs, 75 in display, whiteboard</td><td>$8K to $15K (phase 2)</td></tr>
+<tr><td>Barndo bedrooms (3) and bath</td><td>Mezzanine pod over the toy end</td><td>3 queen beds, 6 nightstands, 3 dressers, 3 rugs, luggage racks, hotel-style identical</td><td>$9K to $15K (phase 2)</td></tr>
+<tr><td>Barndo gym and pool bath</td><td>Main floor, pool end</td><td>Vanity, bench, towel wall, shower caddy, mat</td><td>$1.5K to $3K</td></tr>
+</tbody></table>
+
+<div class="callout">
+<b>Totals, mid-range.</b> Main house and outdoor about $85K to $150K. Barndo about $35K to $70K, mostly phase 2. Appliances ($25K to $45K for the package described), lighting ($10K to $20K) and gym additions sit on top. Rule of thumb for a build this size is 5 to 8 percent of hard cost on furnishings; this list lands in that band.
+</div>
+
+<h2>Storage</h2>
+<ul>
+<li>A 10 x 20 ft climate-controlled unit holds the shop-now list with room to spare: two or three bed frames boxed, a dining table on its side, rugs rolled, outdoor furniture stacked, dressers and chairs. A 10 x 15 gets tight once outdoor seating arrives.</li>
+<li>Keep everything boxed and flat where possible. Upholstery and mattresses are the two things not to store for a year.</li>
+<li>Log each buy here with its actual dimensions so it can be checked against the DD plan in December.</li>
+</ul>
+
+  </div>
+
   <div class="footer">
     Dugger Estate Build &amp; Financial Model · Updated November 21, 2026 (originals March 2026) · For personal planning purposes only. House $/SF from TJ Elsten; all other build lines are planning estimates, not bids. Income side still reflects March 2026 assumptions. Tax figures are illustrative. Consult a licensed CPA, financial advisor, mortgage broker and construction lender before making decisions based on this model.
   </div>
@@ -530,7 +634,7 @@ function setView(v, btn){
   btn.classList.add('on');
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
   document.getElementById('panel-' + v).classList.add('on');
-  if (v === 'cl') clRender(); else if (v === 'fin') render(); else renderGlance();
+  if (v === 'cl') clRender(); else if (v === 'fin') render(); else if (v === 'glance') renderGlance();
 }
 const HOUSE_SF = 4250, CEILING = 2500000, LAND = 525000, DOWN_PCT = 0.25, PERM_RATE = 7.25, CONST_RATE = 8.0;
 const PSFS = [225, 250, 275, 300];
